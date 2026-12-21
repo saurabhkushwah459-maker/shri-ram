@@ -8,6 +8,16 @@ setInterval(bgmV,700);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){bgmStop();if(stu?.play)stuStop()}else if(namaskar)setTimeout(bgmGo,300)});
 act.bgm=()=>{bgmOn=!bgmOn;try{localStorage.setItem('shriram-bgm',bgmOn?'1':'0')}catch{}bgmOn?bgmGo():bgmStop();draw()};
 {const o=act.snd;act.snd=d=>{o(d);if(S.snd)bgmGo();else{bgmStop();if(stu?.play)stuStop()}}}
+// Safari (iPhone, iPad, Mac): दूसरे tab या app से लौटने पर आवाज़ रुकी रह जाती है, और silent mode में बंद रहती है। हर छूने पर उसे जगाओ।
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+let mookA=null,jagT=0;const jagao=()=>{if(!S.snd)return;const a=AC();if(!a)return;
+if(iOS&&!navigator.audioSession&&!mookA){try{const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);mookA=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));mookA.loop=true;mookA.setAttribute('playsinline','')}catch{}}
+if(mookA&&mookA.paused)mookA.play().catch(()=>{});
+if(jagao.naya){jagao.naya=false;setTimeout(bgmGo,400)}if(a.state==='running')return;clearTimeout(jagT);jagT=setTimeout(()=>{if(ac===a&&a.state!=='running'&&!document.hidden){try{a.close()}catch{}ac=null;vo=null;amb=null;bgmN=null;vTok++;jagao.naya=true}else if(!bgmN)bgmGo()},900)};
+for(const e of['touchend','click','keydown'])addEventListener(e,jagao,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mookA?.pause();else if(ac&&ac.state!=='running')ac.resume()?.catch?.(()=>{})});
+// "आवाज़ जाँचो": बोलकर देखो, और न चले तो वजह बताओ
+act.jaanch=async()=>{S.snd=true;save();jagao();const a=AC();toast('आवाज़ चला रहा हूँ...');await new Promise(r=>setTimeout(r,500));const st=(ac||a)?.state,b=await getB('v-ram');if(st==='running'&&isB(b))await voice('v-ram');const ok=st==='running'&&!!vo;box(`<h2>${ok?'आवाज़ सुनाई दी?':'आवाज़ नहीं चली'}</h2><p style="text-align:left">${ok?'"राम राम" सुनाई न दे तो ये देखो:<br>1. Volume के button से आवाज़ बढ़ाओ।<br>2. Phone या iPad का silent mode बंद करो।<br>3. Bluetooth earphone जुड़ा हो तो हटाओ।':!isB(b)?'आवाज़ की file नहीं उतरी। Internet देखकर फिर से करो।':'Browser ने आवाज़ रोक रखी है। Page बंद करके दोबारा खोलो, फिर यही button दबाओ।'}</p><p class="dim">जाँच: ${esc(st||'नहीं')}, file ${isB(b)?'ठीक':'नहीं मिली'}</p><div class="btns"><button class="alt" data-a="jaanch">फिर से</button><button class="go" data-a="shut">ठीक है</button></div>`)};
 // छूने की हल्की आवाज़ (लकड़ी की खड़ताल जैसी)
 const tap=()=>{const a=AC();if(!a)return;const t=a.currentTime;[[1180,.05,.05],[2350,.03,.022]].forEach(([f,d,v])=>{const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.72,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.01)})};
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a],a.go,a.alt,label.alt,form button');if(b&&!e.target.closest('.gb,.gw,#sbox'))tap()},true);
