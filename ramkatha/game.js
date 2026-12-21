@@ -1,0 +1,226 @@
+// राम कथा, लेवल 1: चलना, बातचीत, मिशन, सवाल और scene
+import { T, M, makeMaterials, part, box, cyl, ball, ring, lathe, smooth, clamp } from './kit.js';
+import { person, animate } from './people.js';
+import { makeWorld, walls, ground, WATER, HALL, SUN, SHOPS } from './ayodhya.js';
+
+const $ = s => document.getElementById(s), KEY = 'ramkatha1', wait = ms => new Promise(r => setTimeout(r, ms));
+let SV = { m: 0, stars: 0, done: 0, girl: 0, music: 1, snd: 1, lite: null }; try { SV = { ...SV, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch {} };
+const weak = (navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 5; let lite = SV.lite ?? weak;
+
+// ---------- आवाज़ ----------
+let ac, mg, sg; const buf = {}, loops = {};
+const load = n => buf[n] ??= fetch(n + '.mp3').then(r => r.arrayBuffer()).then(d => new Promise((k, j) => { const p = ac.decodeAudioData(d, k, j); p?.then?.(k, j); })).catch(() => null);
+const audio = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); mg = ac.createGain(); sg = ac.createGain(); mg.connect(ac.destination); sg.connect(ac.destination); vol(); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} } catch { return; } } if (ac.state !== 'running') ac.resume().catch(() => {}); };
+const vol = () => { if (!ac) return; mg.gain.setTargetAtTime(SV.music ? 1 : 0, ac.currentTime, .1); sg.gain.setTargetAtTime(SV.snd ? 1 : 0, ac.currentTime, .1); };
+const play = async (n, v = 1, rate = 1) => { if (!ac) return; const b = await load(n); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = v; s.connect(g).connect(sg); s.start(); return s; };
+const loop = async (n, v, bus) => { if (!ac || loops[n]) return; loops[n] = { v: 0 }; const b = await load(n); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(bus); s.start(); loops[n] = { g, v }; };
+const lv = (n, v) => { const l = loops[n]; if (l?.g && Math.abs(l.v - v) > .01) { l.v = v; l.g.gain.setTargetAtTime(v, ac.currentTime, .5); } };
+const tone = (f, t = .15, v = .1, at = 0) => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + at; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(g).connect(sg); o.start(n); o.stop(n + t + .05); };
+const good = () => [523, 659, 784].forEach((f, i) => tone(f, .35, .1, i * .09)), bad = () => tone(196, .3, .12);
+let vo = null; const hush = () => { try { vo?.stop(); } catch {} vo = null; };
+const talkOver = async (n, subs) => { hush(); const id = talkOver.id = {}; const s = await play(n, 1.15); if (talkOver.id !== id) { try { s?.stop(); } catch {} return; } vo = s; const t0 = clock; $('sb').hidden = false; subT = { id, subs, t0 }; };
+let subT = null; const subsTick = () => { if (!subT) return; const t = clock - subT.t0, l = subT.subs, c = [...l].reverse().find(q => t >= q[0]); if (c && c[1] === '') { subT = null; $('sb').hidden = true; return; } if (c && $('sb').textContent !== c[1]) $('sb').textContent = c[1]; };
+const noSub = () => { talkOver.id = null; hush(); subT = null; $('sb').hidden = true; };
+
+// ---------- दृश्य ----------
+const cv = $('c'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.shadowMap.type = T.PCFSoftShadowMap; makeMaterials(R);
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(62, .5, .15, 900); scene.fog = new T.FogExp2('#f5b970', .0034);
+const hemi = new T.HemisphereLight('#ffe9cc', '#b98a58', 1.9), sun = new T.DirectionalLight('#ffd296', 3.3); scene.add(hemi, sun, sun.target);
+sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 5, far: 130 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
+const sky = new T.Mesh(new T.SphereGeometry(800, 24, 14), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, t: { value: 0 } },
+  vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec3 d;uniform vec3 sun;uniform float t;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float b(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.1+3.;a*=.5;}return v;}
+  void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(1.,.56,.2),vec3(.95,.63,.36),smoothstep(0.,.17,y));c=mix(c,vec3(.13,.33,.66),smoothstep(.1,.6,y));
+  float s=max(dot(v,sun),0.);c+=vec3(1.,.42,.1)*pow(s,7.)*.34+vec3(1.,.55,.2)*pow(s,70.)*.55+vec3(4.,2.7,1.3)*smoothstep(.9991,.9995,s);
+  if(v.y>.02){vec2 p=v.xz/(v.y+.22)*1.5+t*.006;float k=smoothstep(.48,.78,b(p));c=mix(c,mix(vec3(1.,.6,.36),vec3(1.,.86,.7),smoothstep(.5,.8,b(p+.08))),k*.75*smoothstep(.02,.16,v.y));}
+  gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }` })); scene.add(sky);
+
+const W = makeWorld(scene, !lite);
+// लौ
+const fT = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 96; const x = c.getContext('2d'), g = x.createRadialGradient(32, 62, 2, 32, 56, 34); g.addColorStop(0, '#fff8d8'); g.addColorStop(.3, '#ffcf4a'); g.addColorStop(.65, '#ff7a1cbb'); g.addColorStop(1, '#ff3a0000'); x.fillStyle = g; x.beginPath(); x.moveTo(32, 2); x.bezierCurveTo(38, 30, 60, 48, 52, 74); x.bezierCurveTo(46, 94, 18, 94, 12, 74); x.bezierCurveTo(4, 48, 26, 30, 32, 2); x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+const flames = []; const flame = (x, y, z, s, par = scene) => { const f = new T.Sprite(new T.SpriteMaterial({ map: fT, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); f.position.set(x, y, z); f.s = s; f.p = x * 3 + z; par.add(f); flames.push(f); return f; };
+W.flames.forEach(f => flame(...f, f[0] > 300 ? W.hall : W.city));
+
+// ---------- खिलाड़ी ----------
+const looks = [{ skin: '#c98a5a', dhoti: '#fff3d8', border: '#c3281c', kurta: '#2f7a8c', sash: '#f47b0b', turban: '#f08a24', bag: 1, tilak: '#c3141c', shoe: '#6b3a1c' }, { skin: '#d09a68', fem: 1, dhoti: '#f08a24', border: '#f0b23a', blouse: '#c3281c', odh: '#ffd23c', bag: 1 }];
+let me; const makeMe = () => { const o = me; me = person(looks[SV.girl ? 1 : 0]); me.scale.setScalar(.95); scene.add(me); if (o) { me.position.copy(o.position); me.rotation.copy(o.rotation); scene.remove(o); } else { me.position.set(0, 0, 80); me.rotation.y = Math.PI; } }; makeMe();
+const blob = new T.Mesh(new T.CircleGeometry(.42, 16).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#2a1206', transparent: true, opacity: .3, depthWrite: false })); scene.add(blob);
+let vy = 0, spd = 0, yaw = 0, pit = .26, dist = 5.4, lastDrag = -9, clock = 0, mode = 'menu', jx = 0, jy = 0; const keys = {};
+const hallIn = () => me.position.x > 300;
+
+// ---------- निशान ----------
+const mark = part(b => { b.add('gold', cyl(0, 4), '#ffd35c', [0, .62, 0], [.3, .62, .3], [3.1416, 0, 0]); b.add('gold', ball(8, 6), '#fff0b0', [0, .82, 0], .1); }); mark.traverse(o => { o.castShadow = false; });
+const halo = new T.Mesh(new T.RingGeometry(.62, .8, 32).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#ffd35c', transparent: true, opacity: .8, depthWrite: false })); scene.add(mark, halo);
+const NT = 14, trail = new T.InstancedMesh(new T.CircleGeometry(.13, 10).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#ffb92e', transparent: true, opacity: .95, depthWrite: false }), NT); trail.frustumCulled = false; scene.add(trail);
+const ND = { s: [0, 80], a: [0, 60], b: [0, 25], w: [-9, 12], e: [9, 12], n: [0, 0], g: [-36.4, 12], gd: [-39.6, 22], gb: [-38.4, 30], b1: [18, 5], b2: [32, 4], b3: [40, 6], p: [0, -36], p2: [1, -51] }, ED = 's-a a-b b-w b-e w-n e-n w-g g-gd gd-gb e-b1 n-b1 b1-b2 b2-b3 n-p p-p2'.split(' ').map(e => e.split('-'));
+const D2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// बीच में दीवार तो नहीं?
+const clear = (A, B) => { const d = D2(A, B), n = Math.ceil(d / .5), r = .3; for (let i = 1; i < n; i++) { const x = A[0] + (B[0] - A[0]) * i / n, z = A[1] + (B[1] - A[1]) * i / n; for (const [a, b, c, e] of walls) if (x > a - r && x < c + r && z > b - r && z < e + r) return false; } return true; };
+const route = (A, Z) => { if (hallIn() || clear(A, Z)) return [A, Z]; const ks = Object.keys(ND), near = p => { const l = ks.map(k => [k, D2(p, ND[k])]).sort((x, y) => x[1] - y[1]), v = l.slice(0, 7).filter(q => clear(p, ND[q[0]])); return v.length ? v : l.slice(0, 2); }, d = {}, pr = {}, q = new Set(ks); near(A).forEach(([k, v]) => { d[k] = v; });
+  while (q.size) { let u = null; for (const k of q) if (d[k] !== undefined && (u === null || d[k] < d[u])) u = k; if (u === null) break; q.delete(u); for (const [a, b] of ED) { const v = a === u ? b : b === u ? a : null; if (v && q.has(v)) { const n = d[u] + D2(ND[u], ND[v]); if (d[v] === undefined || n < d[v]) { d[v] = n; pr[v] = u; } } } }
+  let best = null, bv = 1e9; for (const [k, v] of near(Z)) if (d[k] !== undefined && d[k] + v < bv) { bv = d[k] + v; best = k; } const l = [Z]; while (best) { l.unshift(ND[best]); best = pr[best]; } l.unshift(A); return l; };
+
+// मोर पंख
+let pankh = 0; const feathers = W.spots.pankh.map(([x, z]) => { const g = part(b => { b.add('paint', cyl(1, 5), '#e8d9a0', [0, -.5, 0], [.014, .7, .014]); b.add('leaf', ball(10, 6), '#1f9a5a', [0, .32, 0], [.2, .34, .02], 0, 0); b.add('gold', ball(10, 6), '#ffc24a', [0, .34, 0], [.12, .18, .035]); b.add('paint', ball(10, 6), '#1b6fc0', [0, .32, 0], [.085, .12, .05]); b.add('paint', ball(8, 6), '#14205a', [0, .3, 0], [.045, .06, .062]); }); g.position.set(x, 1.1, z); scene.add(g); return g; });
+
+// ---------- मिशन ----------
+let mi = -1, tasks = [], acts = [], tgt = null, kn = 0; const L = W.log;
+const at = (o, r = 2.5) => ({ p: [o.position.x, o.position.z], r, npc: o });
+const hudM = () => { const m = MI[mi]; $('mt').textContent = m ? m.t : ''; $('ml').innerHTML = tasks.map(t => `<li class="${t.k ? 'k' : ''}">${t.t}${t.n ? ` (${t.c || 0}/${t.n})` : ''}</li>`).join(''); };
+const tick1 = id => { const t = tasks.find(q => q.id === id); if (!t || t.k) return; t.c = (t.c || 0) + 1; if (!t.n || t.c >= t.n) { t.k = 1; good(); } else tone(700, .2, .1); hudM(); if (tasks.every(q => q.k)) next(); };
+const done = id => tasks.find(q => q.id === id)?.k;
+const toast = t => { $('tl').innerHTML = `<div id="ts"></div>`; $('ts').textContent = t; };
+const next = async () => { const m = MI[mi]; tgt = null; if (m?.end) await m.end(); if (mi < MI.length - 1) { toast(`मिशन ${mi + 1} पूरा!`); play('a-ghanta', .5); SV.m = mi + 1; save(); await wait(900); start(mi + 1); } };
+const start = i => { mi = i; const m = MI[i]; tasks = m.k.map(q => ({ ...q })); acts = m.a(); hudM(); m.go?.(); };
+
+const MI = [
+  { t: 'मिशन 1: अयोध्या में प्रवेश', k: [{ id: 'n1', t: 'द्वार पर नगरवासी से मिलो' }, { id: 'n2', t: 'राजमार्ग पर माता जी से मिलो' }, { id: 'ch', t: 'छोटे बच्चे से मिलो' }], a: () => [
+    { ...at(L.n1), id: 'n1', l: 'बात करो', f: async () => { await say(L.n1, 'नगरवासी', 'स्वागत है यात्री! आप अयोध्या नगरी में पधारे हैं।'); tick1('n1'); } },
+    { ...at(L.n2), id: 'n2', l: 'बात करो', f: async () => { await say(L.n2, 'नगरवासी', 'हमारे महाराज दशरथ जी के शासन में पूरी नगरी सुख और शांति से रहती है।'); tick1('n2'); } },
+    { ...at(L.bachcha), id: 'ch', l: 'बात करो', f: async () => { const c = await say(L.bachcha, 'छोटा बच्चा', 'क्या आप राजमहल देखने जा रहे हैं?', ['हाँ, राजमहल देखना है!', 'पहले पूरी नगरी घूमूँगा।']); await say(L.bachcha, 'छोटा बच्चा', c ? 'तो सरयू माँ के दर्शन ज़रूर करना!' : 'तो पहले सरयू माँ के दर्शन करो। सब यही करते हैं!'); L.bachcha.pose = 'wave'; tick1('ch'); } }] },
+  { t: 'मिशन 2: सरयू नदी के दर्शन', k: [{ id: 'gh', t: 'सरयू घाट तक पहुँचो' }, { id: 'be', t: 'मंदिर की घंटी बजाओ' }, { id: 'di', t: 'नदी में दीपक बहाओ', n: 3 }, { id: 'sa', t: 'साधु महाराज से बात करो' }], a: () => [
+    { p: [-37.6, 14], r: 3.6, id: 'gh', auto: 1, f: async () => { tick1('gh'); talkOver('kv2', [[0, 'अयोध्या की जीवनरेखा थी पवित्र सरयू नदी।'], [3.3, 'इसके तट पर लोग पूजा-अर्चना करते, ध्यान लगाते'], [6.8, 'और अपने दिन की शुरुआत करते थे।'], [9.6, '']]); } },
+    { p: W.spots.bell, r: 2.6, id: 'be', l: 'घंटी बजाओ', f: async () => { me.pose = 'reach'; W.bell.swing = 1; play('a-ghanta', .9); await wait(900); me.pose = ''; tick1('be'); } },
+    ...W.spots.diye.map((p, i) => ({ p, r: 1.7, id: 'di', key: 'd' + i, l: 'दीपक जलाओ', f: async () => { me.pose = 'reach'; diya(p[0], p[1]); await wait(800); me.pose = 'namaste'; await wait(700); me.pose = ''; tick1('di'); } })),
+    { ...at(L.sadhu, 2.7), id: 'sa', l: 'बात करो', f: async () => { me.pose = 'namaste'; await say(L.sadhu, 'साधु महाराज', 'पुत्र, जीवन में हमेशा सत्य और धर्म के मार्ग पर चलना। यही मनुष्य का सबसे बड़ा कर्तव्य है।'.replace('पुत्र', SV.girl ? 'पुत्री' : 'पुत्र')); me.pose = ''; tick1('sa'); } }],
+    end: () => say(null, 'ज्ञान', 'अयोध्या नगरी सरयू नदी के तट पर स्थित मानी जाती है।') },
+  { t: 'मिशन 3: अयोध्या का बाज़ार', k: [{ id: 'du', t: 'फूलवाली से मिलो' }, { id: 'v0', t: 'फूलों की माला लो' }, { id: 'v1', t: 'मिट्टी का दीपक लो' }, { id: 'v2', t: 'पूजा के लिए फल लो' }], a: () => {
+    const need = () => done('du'), shop = (i, npc, nm, q, o, bol) => ({ p: [SHOPS[i][1], SHOPS[i][2] + (SHOPS[i][3] ? -2.1 : 2.1)], r: 2, npc, id: i < 3 ? 'v' + i : 'x' + i, opt: i > 2, on: need, l: 'दुकान देखो', f: async () => { const c = await say(npc, nm, q, o); if (i > 2) { if (c === 0) { bad(); await say(npc, nm, bol); } return; } if (c === 0) { await say(npc, nm, bol); tick1('v' + i); } else { bad(); await say(npc, nm, 'सोच लो यात्री। पूजा की थाली में क्या जाता है?'); } } });
+    return [{ p: [25, 1.2], r: 2.6, npc: L.phool, id: 'du', l: 'बात करो', f: async () => { await say(L.phool, 'फूलवाली', 'आइए यात्री! अयोध्या के बाज़ार में आपका स्वागत है।'); await say(L.phool, 'फूलवाली', 'आज राजमहल में विशेष तैयारियाँ चल रही हैं। पूरी नगरी में उत्सव जैसा माहौल है।'); await say(L.phool, 'फूलवाली', 'महल जा रहे हो? तो पूजा की तीन चीज़ें लेते जाओ: माला, दीपक और फल।'); tick1('du'); } },
+      shop(0, L.phool, 'फूलवाली', 'बोलो, क्या दूँ?', ['गेंदे की ताज़ी माला', 'सूखे हुए पत्ते'], 'ये लो, आज सुबह ही गूँथी है।'), shop(1, L.kumhar, 'कुम्हार', 'मेरे बर्तन अयोध्या में सबसे अच्छे हैं। क्या चाहिए?', ['मिट्टी का दीपक', 'पानी का बड़ा घड़ा'], 'ये दीपक लो। घी डालोगे तो देर तक जलेगा।'), shop(2, L.phal, 'फलवाले काका', 'मीठे आम, केले, अनार! पूजा के लिए क्या दूँ?', ['पूजा के लिए ताज़े फल', 'कच्ची खट्टी इमली'], 'ये लो, सबसे मीठे वाले चुनकर दिए हैं।'),
+      shop(3, L.kapda, 'कपड़े वाले', 'रेशम देखो यात्री, रेशम!', ['एक रेशमी कपड़ा लेना है', 'अभी नहीं, धन्यवाद'], 'कपड़ा तो अच्छा है, पर पूजा के लिए माला, दीपक और फल चाहिए।'), shop(4, L.sunar, 'सुनार', 'सोने के कंगन, मोतियों के हार!', ['एक हार दिखाओ', 'अभी नहीं, धन्यवाद'], 'हार तो सुंदर है, पर पहले पूजा की चीज़ें पूरी कर लो।')]; } },
+  { t: 'मिशन 4: राजमहल की ओर', k: [{ id: 'sk', t: 'महल के सैनिक से बात करो' }, { id: 'an', t: 'महल के अंदर जाओ' }], a: () => [
+    { ...at(L.sainik, 2.9), id: 'sk', l: 'बात करो', f: async () => { let c = await say(L.sainik, 'सैनिक', 'रुकिए यात्री! यह महाराज दशरथ का राजमहल है। यहाँ प्रवेश के लिए अनुमति आवश्यक है।', ['मैं पूजा की माला, दीपक और फल लाया हूँ।'.replace('लाया', SV.girl ? 'लाई' : 'लाया'), 'मुझे बस अंदर जाना है!']); if (c === 1) { bad(); await say(L.sainik, 'सैनिक', 'ऐसे नहीं यात्री। बताइए, आपके हाथ में क्या है?', ['पूजा की माला, दीपक और फल।']); } await say(L.sainik, 'सैनिक', 'आप नगर भ्रमण के लिए आए हैं? आइए, मैं आपको राजमहल के बारे में बताता हूँ।'); await say(L.sainik, 'सैनिक', 'यहीं महाराज का दरबार लगता है। द्वार खोलो!'); tick1('sk'); await dwar(); } }] },
+  { t: 'मिशन 5: राजा दशरथ का दरबार', k: [{ id: 'ra', t: 'महाराज दशरथ के पास जाओ' }, { id: 'pr', t: 'महाराज को प्रणाम करो' }, { id: 'gy', t: 'ऋषि के 3 सवालों के जवाब दो' }], a: () => [
+    { p: [HALL, -12], r: 2.6, id: 'ra', auto: 1, f: async () => { await say(L.dashrath, 'राजा दशरथ', 'अयोध्या में आपका स्वागत है। हमारे राज्य में सभी नागरिकों का सुख और कल्याण ही हमारा सबसे बड़ा कर्तव्य है।'); await say(L.mantri, 'मंत्री', 'महाराज, आपकी न्यायप्रियता और प्रजा के प्रति प्रेम के कारण अयोध्या समृद्ध है।'); tick1('ra'); } },
+    { p: [HALL, -12.4], r: 3, id: 'pr', on: () => done('ra'), l: 'प्रणाम करो', f: async () => { me.pose = 'namaste'; L.dashrath.pose = 'bless'; face(me, L.dashrath); camTo(HALL + 1.9, 2.1, -9.6, HALL - .1, 1.75, -18); talkOver('kv3', [[0, 'राजा दशरथ अपने पराक्रम, दयालुता और धर्मनिष्ठा के लिए प्रसिद्ध थे।'], [5.3, 'उनका राज्य सूर्यवंश की गौरवशाली परंपरा को'], [8.5, 'आगे बढ़ा रहा था।'], [10.3, '']]); await until(() => !subT, 12000); me.pose = ''; L.dashrath.pose = ''; cc = null; tick1('pr'); } },
+    { ...at(L.rishi, 3), id: 'gy', on: () => done('pr'), l: 'बात करो', f: quiz },
+    { p: [HALL + 3.1, -15.4], r: 1.9, id: 'pl', opt: 1, on: () => done('pr'), l: 'पालना देखो', f: () => say(W.palna, 'खाली पालना', 'पालना खाली है। महाराज दशरथ के यहाँ अभी कोई संतान नहीं है।') }], go: () => {}, end: samapt }
+];
+
+const until = async (f, max = 1e9) => { const e = clock + max / 1000; while (!f() && clock < e) await wait(60); };
+const face = (o, p) => { const q = p.position || p; o.rotation.y = Math.atan2(q.x - o.position.x, q.z - o.position.z); };
+// नदी में दीया
+const boats = []; const diya = (x, z) => { const g = part(b => { b.add('leaf', lathe([[0, 0], [.2, .02], [.26, .09], [0, .05]], 9), '#4f8f3c', [0, 0, 0], 1.2, 0, 0); b.add('paint', lathe([[0, .04], [.1, .04], [.16, .12], [.13, .12], [0, .08]], 10), '#c96a38', [0, 0, 0], 1, 0, 0); for (let i = 0; i < 6; i++) b.add('paint', ball(6, 4), i % 2 ? '#ff8a1c' : '#f4648a', [Math.cos(i) * .2, .1, Math.sin(i) * .2], .05, 0, 0); }); g.position.set(x - .7, ground(x - .7, z) + .05, z); scene.add(g); const f = flame(0, .26, 0, .32, g); boats.push({ g, t: 0, x0: x - .7, z0: z, f }); tone(880, .3, .06); };
+
+// ---------- बातचीत ----------
+let dRes = null, cc = null, npcNow = null; const camTo = (x, y, z, a, b, c, cut) => { cc = { p: new T.Vector3(x, y, z), l: new T.Vector3(a, b, c) }; if (cut) { cam.position.copy(cc.p); look.copy(cc.l); } };
+const say = (o, name, text, opts) => new Promise(res => {
+  mode = 'talk'; jx = jy = 0; $('hud').hidden = true; if (o || !opts) noSub();
+  if (o && o !== W.palna) { npcNow = o; me.visible = false; if (!o.sit) face(o, me); if (Math.hypot(o.position.x - me.position.x, o.position.z - me.position.z) > .1) face(me, o); if (o.pose !== 'lap' && o.pose !== 'spear') { o.was ??= o.pose; o.pose = 'talk'; }
+    const s = o.scale.y, hy = o.position.y + (1.64 - (o.sit || 0)) * s, dx = me.position.x - o.position.x, dz = me.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, r = o.sit ? o.rotation.y : Math.atan2(dx, dz); const dk = [L.phool, L.kumhar, L.phal, L.kapda, L.sunar].includes(o), q = dk ? o.home : r + (o === L.mantri ? .5 : .38), D = dk ? 1.75 : 1.95 * s + .55; if (dk) o.rotation.y = o.home; camTo(o.position.x + Math.sin(q) * D, hy + (dk ? .24 : .06), o.position.z + Math.cos(q) * D, o.position.x, hy - .42 * s - .04, o.position.z); }
+  else if (o) camTo(HALL + 3.4, 2.6, -14.6, HALL + 4.3, 1.5, -18.4);
+  $('dl').hidden = false; $('dn').textContent = name; $('op').innerHTML = ''; $('dx').hidden = true; let i = 0, fin = false; const T1 = [...text], end = () => { if (fin) return; fin = true; clearInterval(tm); $('dt').textContent = text; if (npcNow && npcNow.pose === 'talk') npcNow.pose = npcNow.was || ''; if (opts) opts.forEach((t, k) => { const b = document.createElement('button'); b.textContent = t; b.onclick = e => { e.stopPropagation(); close(k, b); }; $('op').append(b); }); else $('dx').hidden = false; };
+  const tm = setInterval(() => { i += 2; $('dt').textContent = T1.slice(0, i).join(''); if (i >= T1.length) end(); }, 34);
+  const close = (k, b) => { if (dRes?.hold) { dRes.hold(k, b); return; } $('dl').hidden = true; dRes = null; npcNow = null; cc = null; me.visible = true; mode = 'play'; $('hud').hidden = false; tone(520, .08, .05); res(k); };
+  dRes = { tap: () => { if (!fin) end(); else if (!opts) close(0); }, close };
+});
+$('dl').onclick = () => dRes?.tap(); $('dx').onclick = e => { e.stopPropagation(); dRes?.tap(); };
+
+async function quiz() {
+  await say(L.rishi, 'ऋषि', 'यात्री, अयोध्या घूम आए? तो मेरे तीन सवालों के जवाब दो।');
+  const Q = [['अयोध्या किस नदी के किनारे बसी थी?', ['गंगा', 'सरयू', 'नर्मदा'], 1, 40], ['अयोध्या के राजा कौन थे?', ['राजा जनक', 'राजा दशरथ', 'राजा सुग्रीव'], 1, 30], ['अयोध्या किस वंश की राजधानी थी?', ['सूर्यवंश', 'चंद्रवंश', 'यदुवंश'], 0, 30]];
+  kn = 0; for (const [q, o, a, p] of Q) { let first = true; const pr = say(L.rishi, 'ऋषि', q, o); dRes.hold = async (k, b) => { if (b.classList.contains('ok') || quiz.busy) return; if (k === a) { quiz.busy = 1; b.classList.add('ok'); good(); if (first) kn += p; await wait(750); quiz.busy = 0; const d = dRes; d.hold = null; d.close(k); } else { first = false; b.classList.add('no'); bad(); } }; await pr; }
+  await say(L.rishi, 'ऋषि', 'बहुत अच्छे! तुमने अयोध्या को सिर्फ़ देखा नहीं, समझा भी है।'); tick1('gy');
+}
+
+// ---------- scene ----------
+const look = new T.Vector3(0, 1.5, 70); let cine = null, skip = false; $('sk').onclick = () => { skip = true; };
+const fade = v => { $('bk').style.opacity = v; }; const film = (ps, ls, dur, ease = 1) => new Promise(r => { cine = { a: new T.CatmullRomCurve3(ps.map(p => new T.Vector3(...p)), false, 'centripetal'), b: new T.CatmullRomCurve3(ls.map(p => new T.Vector3(...p)), false, 'centripetal'), t: 0, dur, ease, r }; });
+const hudOn = v => { $('hud').hidden = !v; };
+async function opening() {
+  mode = 'cine'; hudOn(false); skip = false; $('sk').hidden = false; fade(1); play('a-shankh', .8); W.city.visible = true; W.hall.visible = false; await wait(1500); fade(0);
+  const f = film([[-138, 7, 96], [-116, 4.2, 70], [-86, 3.2, 38], [-62, 12, 16], [-30, 27, 34], [-4, 25, 62], [0, 12, 84], [0, 3.1, 86.2]], [[10, 40, 196], [20, 26, 70], [-30, 9, -4], [0, 9, -30], [0, 8, -50], [0, 9, -62], [0, 5, -20], [0, 1.6, 76]], 25);
+  const v = (async () => { await wait(900); if (!skip) talkOver('kv1', [[0, 'बहुत समय पहले, त्रेतायुग में सरयू नदी के पवित्र तट पर बसी थी'], [4.8, 'एक अद्भुत नगरी... अयोध्या।'], [7.45, 'यह केवल एक नगर नहीं, बल्कि धर्म, संस्कृति,'], [11.1, 'शांति और समृद्धि का प्रतीक थी।'], [13.55, 'इस महान नगरी पर सूर्यवंश के प्रतापी राजा दशरथ शासन करते थे।'], [18.6, '']]); await until(() => skip || cine === null || cine.t > 19.8); if (!skip) { $('tl').innerHTML = '<div id="ti"><p>लेवल 1</p><h1>अयोध्या नगरी</h1></div>'; } })();
+  await f; await v; if (skip) { fade(1); noSub(); await wait(500); } $('sk').hidden = true; yaw = 0; pit = .24; mode = 'play'; hudOn(true); fade(0);
+}
+async function dwar() {
+  mode = 'cine'; hudOn(false); play('a-dhol', .5); W.khula = .01; walls.splice(walls.indexOf(W.gateWall), 1); const p = me.position; await film([[p.x + 2, 3, p.z + 5], [0, 6.5, -44], [0, 5, -51], [0, 4, -58.6]], [[0, 4.5, -60], [0, 6, -61], [0, 5, -64], [0, 4.4, -72]], 4.6); fade(1); await wait(750); darbar(); tick1('an');
+  W.hall.position.y = 0; const f = film([[HALL + 4, 7.6, 18], [HALL - 2.5, 5, 8], [HALL, 3, 0], [HALL, 3.2, 19.5]], [[HALL, 5, -18], [HALL, 3, -18], [HALL, 2.4, -18], [HALL, 2, 0]], 7); fade(0); await f; mode = 'play'; hudOn(true); yaw = 0;
+}
+const darbar = () => { W.city.visible = false; W.hall.visible = true; me.position.set(HALL, 0, 16.5); me.rotation.y = Math.PI; yaw = 0; scene.fog.density = .004; hemi.intensity = 2.5; sun.intensity = 1.5; R.toneMappingExposure = 1.05; };
+const nagar = () => { W.city.visible = true; W.hall.visible = false; scene.fog.density = .0034; hemi.intensity = 1.9; sun.intensity = 3.3; R.toneMappingExposure = 1.12; };
+async function samapt() {
+  mode = 'cine'; hudOn(false); fade(1); await wait(800); nagar(); me.visible = false; play('a-shankh', .7); play('a-ghanta', .5); skip = false; $('sk').hidden = false; fade(0);
+  const f = film([[-70, 20, 60], [-30, 34, 80], [30, 40, 70], [52, 44, 20], [20, 40, 40]], [[0, 4, 0], [0, 6, -10], [0, 8, -30], [0, 10, -50], [0, 14, -64]], 15); talkOver('kv4', [[0, 'आपने अयोध्या नगरी की यात्रा पूरी कर ली है।'], [3.4, 'लेकिन इस महान नगरी की कहानी में अभी बहुत कुछ बाकी है।'], [7.6, 'एक ऐसा दिव्य अध्याय आने वाला है,'], [9.9, 'जो पूरी अयोध्या के इतिहास को बदल देगा।'], [13.2, '']]); await f; noSub(); $('sk').hidden = true;
+  const st = 1 + (pankh >= 3) + (kn === 100); SV.stars = Math.max(SV.stars, st); const first = !SV.done; SV.done = 1; SV.m = 0; save(); good(); play('a-ghanta', .5);
+  const s = v => `<svg viewBox="0 0 24 24" fill="${v ? '#ffc24a' : '#ffffff22'}"><path d="M12 1.800l3.100 6.600 7.200.9-5.300 5 1.400 7.100L12 17.900l-6.400 3.500L7 14.300l-5.300-5 7.200-.9z"/></svg>`;
+  $('rs').innerHTML = `<h2>लेवल पूरा हुआ!</h2><p>अयोध्या नगरी</p><div class="st" role="img" aria-label="${st} सितारे">${s(1)}${s(st > 1)}${s(st > 2)}</div><dl><dt>मिशन पूरे</dt><dd>5/5</dd><dt>मोर पंख (3 पर सितारा)</dt><dd>${pankh}/5</dd><dt>ज्ञान (पहली बार में सही)</dt><dd>${kn}/100</dd></dl><div class="nx"><b class="d" style="font-size:22px;color:#ffc24a">अगला अध्याय</b><p>लेवल 2: राजा दशरथ का जीवन। जल्दी आ रहा है।</p></div><button class="go" id="ra">फिर से खेलो</button>`; $('rs').hidden = false; $('ra').onclick = () => location.reload();
+  if (inApp.has('app')) { parent.postMessage({ rk: 'done', level: 1, stars: st }, location.origin); $('rs').insertAdjacentHTML('beforeend', '<button class="al" id="rh">श्री राम app पर लौटो</button>'); $('rh').onclick = $('p6').onclick; }
+}
+
+// ---------- हर frame ----------
+const push = (x, z, r) => { for (let k = 0; k < 2; k++) for (const [a, b, c, d] of walls) { if (x > a - r && x < c + r && z > b - r && z < d + r) { const nx = clamp(x, a, c), nz = clamp(z, b, d); let dx = x - nx, dz = z - nz, q = Math.hypot(dx, dz); if (q > 1e-4) { if (q < r) { x = nx + dx / q * r; z = nz + dz / q * r; } } else { const e = [x - a, c - x, z - b, d - z], m = Math.min(...e); if (m === e[0]) x = a - r; else if (m === e[1]) x = c + r; else if (m === e[2]) z = b - r; else z = d + r; } } }
+  for (const o of W.people) if (!o.v && o.parent === (hallIn() ? W.hall : W.city)) { const dx = x - o.position.x, dz = z - o.position.z, q = Math.hypot(dx, dz), R1 = o.sit ? .8 : .72; if (q < R1 && q > .001) { x = o.position.x + dx / q * R1; z = o.position.z + dz / q * R1; } }
+  if (x < 300) { x = clamp(x, -50.8, 60); z = clamp(z, -63, 105); if (z > 61) x = clamp(x, -27, 27); } return [x, z]; };
+const blocked = (x, y, z) => { for (const [a, b, c, d, h] of walls) if (x > a - .15 && x < c + .15 && z > b - .15 && z < d + .15 && y < h) return true; return false; };
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)); const tv = new T.Vector3(), tl = new T.Vector3(), o3 = new T.Object3D(); let cd = 5.4, hot = null, stepT = 0, rT = 0, rt = null, near2 = null;
+
+const tick = dt => {
+  clock += dt; const p = me.position; subsTick();
+  // चलना
+  let X = jx, Y = jy; if (keys.a) X = -1; if (keys.d) X = 1; if (keys.w) Y = 1; if (keys.s) Y = -1; const mag = Math.min(1, Math.hypot(X, Y)); let v = 0;
+  if (mode === 'play' && mag > .12 && me.pose === '') { const an = Math.atan2(X, Y), dir = yaw + Math.PI - an; v = mag > .82 ? 6.6 : mag * 4.4; me.rotation.y += wrap(dir - me.rotation.y) * Math.min(1, dt * 11); if (clock - lastDrag > .9) { const e = wrap(me.rotation.y + Math.PI - yaw); if (Math.abs(e) < 2.5) yaw += e * dt * 1.25 * Math.min(1, Math.abs(an) * 1.5 + .15); } }
+  spd += (v - spd) * Math.min(1, dt * 9); if (spd > .05) { const r = push(p.x + Math.sin(me.rotation.y) * spd * dt, p.z + Math.cos(me.rotation.y) * spd * dt, .4); p.x = r[0]; p.z = r[1]; stepT += dt * spd; if (stepT > 2.1 && !me.air) { stepT = 0; tone(90 + Math.random() * 30, .05, .03); } }
+  const gy = ground(p.x, p.z); if (me.air) { vy -= 15 * dt; p.y += vy * dt; if (p.y <= gy) { p.y = gy; me.air = 0; } } else p.y += (gy - p.y) * Math.min(1, dt * 14);
+  animate(me, clock, dt, spd); blob.position.set(p.x, gy + .03, p.z); blob.visible = me.visible;
+  // दुनिया
+  W.tick.forEach(f => f(clock, dt, p)); const inH = hallIn() && W.hall.visible; for (const o of W.people) { if (o.parent === W.hall ? !inH : !W.city.visible) continue; const far = Math.hypot(o.position.x - cam.position.x, o.position.z - cam.position.z); if (o.parent === W.city) o.visible = far < (lite ? 55 : 95); if (o.visible && (far < 45 || !o.v)) animate(o, clock, dt, o.sp || 0); }
+  for (const f of flames) { const s = f.s * (1 + Math.sin(clock * 11 + f.p) * .1 + Math.sin(clock * 17 + f.p * 2) * .06); f.scale.set(s * .8, s * 1.25, 1); }
+  for (const b of boats) { b.t += dt; const k = smooth((b.t - .8) / 3.2), x = b.x0 - k * 9.5 - Math.max(0, b.t - 4) * .35; b.g.position.set(x, x < -51 ? WATER + .06 + Math.sin(clock * 1.6 + b.z0) * .04 : Math.max(WATER + .06, ground(x, b.z0) + .05 + Math.sin(k * 3.14) * .3), b.z0 + Math.max(0, b.t - 3) * .3); }
+  feathers.forEach((g, i) => { if (!g.visible) return; g.rotation.y = clock * 1.6 + i; g.position.y = 1.15 + Math.sin(clock * 2 + i) * .12; if (mode === 'play' && Math.hypot(g.position.x - p.x, g.position.z - p.z) < 1.5) { g.visible = false; pankh++; $('pn').textContent = pankh + '/5'; good(); toast('मोर पंख मिला!'); } });
+  if (!hallIn()) { lv('a-lehar', clamp(1 - (p.x + 50) / 34, 0, 1) * .4); lv('a-jungle', .22); } else { lv('a-lehar', 0); lv('a-jungle', .04); } lv('bgm', vo && subT ? .07 : .2);
+  // पास क्या है
+  if (mode === 'play') {
+    const l = acts.filter(a => (!a.on || a.on()) && !done(a.id) && !a.gone && (a.id !== 'v0' || done('du'))); hot = null; let bd = 1e9; near2 = null; let nb = 1e9;
+    for (const a of l) { const d = Math.hypot(a.p[0] - p.x, a.p[1] - p.z); if (d < a.r && d < bd) { hot = a; bd = d; } if (!a.opt && d < nb) { nb = d; near2 = a; } }
+    if (hot?.auto) { const a = hot; hot = null; a.gone = 1; a.f(); }
+    const ac1 = $('ac'), s = hot && me.pose === '' ? hot.l : ''; if (ac1.hidden !== !s) ac1.hidden = !s; if (s && ac1.textContent !== s) ac1.textContent = s; tgt = near2;
+  } else hot = null;
+  const show = mode === 'play' && tgt; mark.visible = halo.visible = trail.visible = !!show; if (show) { const gx = tgt.npc ? tgt.npc.position.x : tgt.p[0], gz = tgt.npc ? tgt.npc.position.z : tgt.p[1], sh = tgt.npc ? (tgt.npc.sit ? 1.35 : 2.05 * tgt.npc.scale.y) + tgt.npc.position.y : 1.5 + ground(gx, gz); mark.position.set(gx, sh + Math.sin(clock * 3) * .1, gz); mark.rotation.y = clock * 2; const hy = ground(tgt.p[0], tgt.p[1]) + .06; halo.position.set(tgt.npc && !tgt.npc.sit && !W.hall.visible && mi !== 2 ? gx : tgt.p[0], hy, tgt.npc && !tgt.npc.sit && mi !== 2 ? gz : tgt.p[1]); halo.scale.setScalar(1 + Math.sin(clock * 4) * .12);
+    if ((rT -= dt) < 0) { rT = .35; rt = route([p.x, p.z], tgt.p); } let k = 0, off = (clock * 1.6) % 1.3 + 1; for (let i = 0; i < rt.length - 1 && k < NT; i++) { const A = i ? rt[i] : [p.x, p.z], B = rt[i + 1], d = D2(A, B); while (off < d && k < NT) { const q = off / d, x = A[0] + (B[0] - A[0]) * q, z = A[1] + (B[1] - A[1]) * q; o3.position.set(x, ground(x, z) + .05, z); o3.scale.setScalar(1 - k / NT * .6); o3.updateMatrix(); trail.setMatrixAt(k++, o3.matrix); off += 1.3; } off -= d; } for (; k < NT; k++) { o3.scale.setScalar(0); o3.updateMatrix(); trail.setMatrixAt(k, o3.matrix); } trail.instanceMatrix.needsUpdate = true; }
+  // camera
+  if (cine) { cine.t += dt; if (skip) cine.t = cine.dur; const k = clamp(cine.t / cine.dur, 0, 1), e = k * .65 + smooth(k) * .35; cam.position.copy(cine.a.getPoint(e)); look.copy(cine.b.getPoint(e)); if (k >= 1) { const r = cine.r; cine = null; cd = 5.4; r(); } }
+  else if (mode === 'menu') { const a = Math.sin(clock * .12) * .5; cam.position.set(Math.sin(a) * 6 + 1.6, 1.5, 80 - Math.cos(a) * 4.6); look.set(p.x, 1.05, p.z); cam.position.set(Math.sin(a + .25) * 5.2, 1.35, 80 + Math.cos(a + .25) * 5.2); look.set(0, 2.5, 74); }
+  else if (cc) { const k = 1 - Math.exp(-dt * 6); cam.position.lerp(cc.p, k); look.lerp(cc.l, k); }
+  else { const hy = p.y + 1.75; tl.set(p.x, hy, p.z); const cp = Math.cos(pit); let D = dist; const sx = Math.sin(yaw) * cp, sy = Math.sin(pit), sz = Math.cos(yaw) * cp; for (let i = 2; i <= 12; i++) { const q = dist * i / 12; if (blocked(p.x + sx * q, hy + sy * q, p.z + sz * q)) { D = Math.max(1.3, q - .55); break; } } cd += (D - cd) * Math.min(1, dt * (D < cd ? 14 : 3)); tv.set(p.x + sx * cd, Math.max(ground(p.x, p.z) + .4, hy + sy * cd), p.z + sz * cd); const k = 1 - Math.exp(-dt * 12); cam.position.lerp(tv, k); look.lerp(tl, k); }
+  cam.lookAt(look); sky.position.copy(cam.position); sky.material.uniforms.t.value = clock;
+  const f = cine ? look : p; const c = cine ? .35 : 1; sun.target.position.set(f.x, f.y, f.z); sun.position.set(f.x + SUN.x * 60, f.y + SUN.y * 60 * (hallIn() ? 2.4 : 1), f.z + SUN.z * 60);
+};
+
+// ---------- control ----------
+const jo = $('jo'), kn1 = jo.firstElementChild; let jid = null, cid = null, cx = 0, cy = 0;
+const jmove = e => { const r = jo.getBoundingClientRect(), R1 = r.width / 2; let x = (e.clientX - r.left - R1) / R1, y = (e.clientY - r.top - R1) / R1; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } jx = x; jy = -y; kn1.style.transform = `translate(${x * R1 * .62}px,${y * R1 * .62}px)`; };
+const fr = $('fr'); fr.addEventListener('pointerdown', e => { if (mode !== 'play' || e.target.closest('button')) return; const b = fr.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (jid === null && x < b.width * .52 && y > b.height * .55) { jid = e.pointerId; jmove(e); } else if (cid === null) { cid = e.pointerId; cx = e.clientX; cy = e.clientY; } try { fr.setPointerCapture(e.pointerId); } catch {} });
+fr.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e); else if (e.pointerId === cid) { yaw -= (e.clientX - cx) * .0062; pit = clamp(pit + (e.clientY - cy) * .0045, -.12, .95); cx = e.clientX; cy = e.clientY; lastDrag = clock; } });
+const up = e => { if (e.pointerId === jid) { jid = null; jx = jy = 0; kn1.style.transform = ''; } if (e.pointerId === cid) cid = null; }; fr.addEventListener('pointerup', up); fr.addEventListener('pointercancel', up); document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+const doAct = async () => { if (mode !== 'play' || !hot || me.pose) return; const a = hot; hot = null; if (a.key) a.gone = 1; await a.f(); }; const jump = () => { if (mode === 'play' && !me.air && !me.pose) { me.air = 1; vy = 5.6; me.position.y += .02; tone(300, .12, .05); } };
+$('ac').onclick = doAct; $('jm').onpointerdown = jump; const KM = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd', w: 'w', a: 'a', s: 's', d: 'd' };
+addEventListener('keydown', e => { if (KM[e.key]) keys[KM[e.key]] = 1; else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); mode === 'talk' ? dRes?.tap() : jump(); } else if ((e.key === 'e' || e.key === 'Enter') && !e.target.closest('button')) { mode === 'talk' ? dRes?.tap() : doAct(); } else if (e.key === 'Escape') pause(); }); addEventListener('keyup', e => { if (KM[e.key]) keys[KM[e.key]] = 0; });
+let paused = false; const setP = () => { $('p2').textContent = 'संगीत: ' + (SV.music ? 'चालू' : 'बंद'); $('p3').textContent = 'आवाज़ें: ' + (SV.snd ? 'चालू' : 'बंद'); $('p4').textContent = 'हल्का mode: ' + (lite ? 'चालू' : 'बंद'); };
+const pause = () => { if (mode !== 'play') return; paused = true; jx = jy = 0; setP(); $('pa').hidden = false; ac?.suspend(); }; const resume = () => { paused = false; $('pa').hidden = true; ac?.resume(); };
+$('mn').onclick = pause; $('p1').onclick = resume; $('p2').onclick = () => { SV.music = SV.music ? 0 : 1; save(); vol(); setP(); }; $('p3').onclick = () => { SV.snd = SV.snd ? 0 : 1; save(); vol(); setP(); }; $('p4').onclick = () => { lite = !lite; SV.lite = lite; save(); qual(); setP(); }; $('p5').onclick = () => { SV.m = 0; save(); location.reload(); };
+const inApp = new URLSearchParams(location.search); if (inApp.has('app')) { const back = () => parent.postMessage({ rk: 'close' }, location.origin); $('p6').hidden = $('hm').hidden = false; $('p6').onclick = $('hm').onclick = back; if (inApp.get('snd') === '0') SV.snd = SV.music = 0; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { ac?.suspend(); if (mode === 'play') pause(); } else if (!paused) ac?.resume(); });
+
+// ---------- quality ----------
+let pr = 1; const size = () => { const w = fr.clientWidth, h = fr.clientHeight; if (!w || !h) return; R.setPixelRatio(pr); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < .62 ? 66 : 58; cam.updateProjectionMatrix(); };
+const qual = () => { const sh = !lite; pr = Math.min(devicePixelRatio || 1, lite ? 1.1 : 1.8); if (R.shadowMap.enabled !== sh) { R.shadowMap.enabled = sh; sun.castShadow = sh; Object.values(M).forEach(m => { m.needsUpdate = true; }); } blob.material.opacity = sh ? .16 : .32; size(); }; sun.castShadow = false; R.shadowMap.enabled = false; qual(); new ResizeObserver(size).observe(fr);
+let last = performance.now(), slow = 0, fast = 0; const frame = t => { requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; if (paused || window.__hold) return; const dt = Math.min(.05, raw); if (raw < .5 && mode !== 'menu') { if (raw > .034) slow++; else fast++; if (slow + fast > 150) { if (slow > 95) { if (!lite) { lite = true; qual(); } else if (pr > .8) { pr = Math.max(.75, pr - .2); size(); } } slow = fast = 0; } } tick(dt); R.render(scene, cam); };
+
+// ---------- शुरुआत ----------
+const pickG = g => { SV.girl = g; save(); $('g0').classList.toggle('on', !g); $('g1').classList.toggle('on', !!g); makeMe(); }; $('g0').onclick = () => pickG(0); $('g1').onclick = () => pickG(1); pickG(SV.girl);
+try { const n = JSON.parse(localStorage.getItem('shriram1') || 'null')?.name; if (n) $('sn').textContent = `${n}, यात्री बनकर त्रेतायुग की अयोध्या में चलो।`; } catch {}
+const begin = async m => { audio(); $('st').hidden = true; ['a-shankh', 'a-ghanta', 'a-dhol', 'kv1', 'kv2', 'kv3', 'kv4'].forEach(load); loop('bgm', .2, mg); loop('a-jungle', .22, sg); loop('a-lehar', 0, sg);
+  if (!m) { await opening(); $('hi').hidden = false; $('hi').textContent = 'बाएँ गोले से चलो। दाईं तरफ़ उंगली सरकाकर चारों ओर देखो।'; setTimeout(() => { $('hi').hidden = true; }, 7500); start(0); }
+  else { const s = [0, [-9, 12], [12, 6], [0, -20], 0][m]; if (m === 4) { W.khula = 1; darbar(); } else { me.position.set(s[0], 0, s[1]); me.rotation.y = m === 1 ? -1.57 : m === 2 ? 1.57 : Math.PI; yaw = me.rotation.y + Math.PI; } mode = 'play'; hudOn(true); start(m); if (m === 4) tick1('an'); } };
+$('go').onclick = () => begin(0); $('rz').onclick = () => begin(SV.m); if (SV.m > 0) $('rz').hidden = false;
+W.city.updateMatrixWorld(true); tick(.016); R.compile(scene, cam); R.render(scene, cam); fade(0); $('go').disabled = false; $('go').textContent = SV.done ? 'फिर से शुरू करो' : 'यात्रा शुरू करो'; requestAnimationFrame(frame);
+window.__rk = { T, W, cam, look, R, scene, tick, begin, start, me: () => me, st: () => ({ mode, mi, tasks, hot: hot?.id, near: near2?.id, clock, pankh, kn, info: R.info.render }), act: doAct, tap: () => dRes?.tap(), choose: k => $('op').children[k]?.click(), set: (x, y) => { jx = x; jy = y; }, yaw: v => v === undefined ? yaw : (yaw = v), route, skip: () => { skip = true; }, walls, tgt: () => tgt };

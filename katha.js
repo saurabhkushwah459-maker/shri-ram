@@ -1,0 +1,7 @@
+// राम कथा: 169 लेवल का अलग 3D गेम। ये ramkatha/ folder में है और app के अंदर एक frame में खुलता है।
+DATA.pts.rk=20;DATA.ptsName.rk='राम कथा';
+const TARA=n=>`<span class="tara" role="img" aria-label="${n} सितारे">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" fill="${i<=n?'#ffc24a':'#fff6df55'}"><path d="M12 1.800l3.100 6.600 7.200.900-5.300 5 1.400 7.100L12 17.900l-6.400 3.500L7 14.300l-5.300-5 7.200-.900z"/></svg>`).join('')}</span>`;
+const kathaCard=()=>{const s=S.rk?.[1]||0;return `<button class="katha" data-a="play" data-g="katha"><img src="ramkatha/card.jpg" alt=""><span class="kt"><b>राम कथा</b><span>अयोध्या से लंका तक की 3D यात्रा, पहला लेवल तैयार है</span><span class="kl">लेवल 1: अयोध्या नगरी ${s?TARA(s):''}</span><i>${s?'फिर से खेलो':'खेलना शुरू करो'}</i></span></button>`};
+GAMES.katha=()=>{window.kathaOn=true;hush();quiet();bgmStop();$('#game').innerHTML=`<iframe class="kf" src="ramkatha/index.html?app=1&snd=${S.snd?1:0}" title="राम कथा" allow="autoplay; fullscreen"></iframe>`;$('.kf').onload=e=>{try{e.target.contentWindow.focus()}catch{}};onStop(()=>{window.kathaOn=false;setTimeout(bgmGo,400)})};
+addEventListener('message',e=>{const f=$('.kf');if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data;if(d?.rk==='close')act.quit();
+if(d?.rk==='done'){const l=+d.level,st=Math.max(1,Math.min(3,+d.stars||1)),was=S.rk?.[l]||0;S.rk={...S.rk,[l]:Math.max(was,st)};if(!was)won('rk',1,PT('rk'),'राम कथा, लेवल '+l);save()}});
