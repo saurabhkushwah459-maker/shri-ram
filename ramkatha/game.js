@@ -4,6 +4,7 @@ import { person, animate } from './people.js';
 import { makeWorld, walls, ground, WATER, HALL, SUN, SHOPS } from './ayodhya.js';
 import { BOL } from './bol.js';
 import { BOL2 } from './bol2.js';
+import { JAWAB } from './jawab.js';
 import { makeYagya, RAAH, VAN } from './yagya.js';
 import { level2 } from './lev2.js';
 
@@ -31,6 +32,9 @@ let vo = null; const hush = () => { try { vo?.stop(); } catch {} vo = null; };
 let bs = null, bid = 0; const chup = () => { bid++; try { bs?.stop(); } catch {} bs = null; };
 const bolo = async (f, fin) => { chup(); const id = bid, s = await play(f, .95); if (!s) { if (id === bid) fin(); return; } if (id !== bid) { try { s.stop(); } catch {} return; } bs = s; s.onended = () => { if (id === bid) { bs = null; fin(); } }; };
 const BM = [['n', 'mata', 'bachcha'], ['sadhu', 'kv1'], ['phool', 'kumhar', 'phal', 'kapda', 'sunar'], ['sainik'], ['dash', 'mantri', 'rishi', 'kv2']], bolLoad = i => { if (ac) Object.values(BOL).forEach(([f]) => { if (LV === 2 ? f.startsWith(`y${i + 1}-`) : BM[i]?.some(p => f.startsWith('b-' + p))) load(f); }); };
+// सही जवाब खिलाड़ी की आवाज़ में बोला जाए; गलत जवाब की कोई आवाज़ नहीं
+const jawab = t => new Promise(r => { const v = JAWAB[t]; if (!v || !SV.snd || !ac) { r(false); return; } let ok = false; const fin = () => { if (!ok) { ok = true; r(true); } }; setTimeout(fin, v[1] * 1000 + 1500); bolo(v[0], fin); });
+const jawabLoad = () => Object.values(JAWAB).forEach(([f]) => load(f));
 const talkOver = async (n, subs) => { hush(); const id = talkOver.id = {}; const s = await play(n, 1.15); if (talkOver.id !== id) { try { s?.stop(); } catch {} return; } vo = s; const t0 = clock; $('sb').hidden = false; subT = { id, subs, t0 }; };
 let subT = null; const subsTick = () => { if (!subT) return; const t = clock - subT.t0, l = subT.subs, c = [...l].reverse().find(q => t >= q[0]); if (c && c[1] === '') { subT = null; $('sb').hidden = true; return; } if (c && $('sb').textContent !== c[1]) $('sb').textContent = c[1]; };
 const noSub = () => { talkOver.id = null; hush(); subT = null; $('sb').hidden = true; };
@@ -142,7 +146,7 @@ const say = (o, name, text, opts) => new Promise(res => {
     const s = o.scale.y, hy = o.position.y + (1.64 - (o.sit || 0)) * s, dx = me.position.x - o.position.x, dz = me.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, r = o.sit ? o.rotation.y : Math.atan2(dx, dz); const dk = [L.phool, L.kumhar, L.phal, L.kapda, L.sunar].includes(o), q = dk ? o.home : r + (o === L.mantri ? .5 : .38), D = dk ? 1.75 : 1.95 * s + .55; if (dk) o.rotation.y = o.home; camTo(o.position.x + Math.sin(q) * D, hy + (dk ? .24 : .06), o.position.z + Math.cos(q) * D, o.position.x, hy - .42 * s - .04, o.position.z); }
   else if (o) camTo(HALL + 3.4, 2.6, -14.6, HALL + 4.3, 1.5, -18.4);
   $('dl').hidden = false; $('dn').textContent = name; $('op').innerHTML = ''; $('dx').hidden = true; const vb = BOL[text] || BOL[name + ': ' + text], who = npcNow, still = () => { if (who?.pose === 'talk') who.pose = who.was || ''; }; let bolta = !!vb && !!SV.snd;
-  let i = 0, fin = false; const T1 = [...text], t0 = performance.now(), cps = bolta ? T1.length / (vb[1] * .9) : 58, end = () => { if (fin) return; fin = true; clearInterval(tm); $('dt').textContent = text; if (!bolta) still(); if (opts) opts.forEach((t, k) => { const b = document.createElement('button'); b.textContent = t; b.onclick = e => { e.stopPropagation(); close(k, b); }; $('op').append(b); }); else $('dx').hidden = false; };
+  let i = 0, fin = false; const T1 = [...text], t0 = performance.now(), cps = bolta ? T1.length / (vb[1] * .9) : 58, end = () => { if (fin) return; fin = true; clearInterval(tm); $('dt').textContent = text; if (!bolta) still(); if (opts) opts.forEach((t, k) => { const b = document.createElement('button'); b.textContent = t; b.onclick = async e => { e.stopPropagation(); if (dRes?.hold) { close(k, b); return; } if (b.parentNode.dataset.b) return; if (JAWAB[t] && SV.snd) { const op = b.parentNode; op.dataset.b = 1; still(); b.classList.add('ok'); await jawab(t); delete op.dataset.b; } close(k, b); }; $('op').append(b); }); else $('dx').hidden = false; };
   const tm = setInterval(() => { i = (performance.now() - t0) / 1000 * cps; $('dt').textContent = T1.slice(0, Math.floor(i)).join(''); if (i >= T1.length) end(); }, 34);
   const close = (k, b) => { if (dRes?.hold) { dRes.hold(k, b); return; } chup(); still(); $('dl').hidden = true; dRes = null; npcNow = null; cc = null; me.visible = !lock; mode = 'play'; $('hud').hidden = false; tone(520, .08, .05); res(k); };
   if (bolta) bolo(vb[0], () => { bolta = false; if (fin) still(); });
@@ -151,7 +155,7 @@ const say = (o, name, text, opts) => new Promise(res => {
 $('dl').onclick = () => dRes?.tap(); $('dx').onclick = e => { e.stopPropagation(); dRes?.tap(); };
 
 // सही जवाब चुनने तक रुको; पहली बार में सही हो तो true
-const chuno = async (npc, nm, q, o, a) => { let first = true; const pr = say(npc, nm, q, o); dRes.hold = async (k, b) => { if (b.classList.contains('ok') || chuno.busy) return; if (k === a) { chuno.busy = 1; b.classList.add('ok'); good(); await wait(750); chuno.busy = 0; const d = dRes; d.hold = null; d.close(k); } else { first = false; b.classList.add('no'); bad(); } }; await pr; return first; };
+const chuno = async (npc, nm, q, o, a) => { let first = true; const pr = say(npc, nm, q, o); dRes.hold = async (k, b) => { if (b.classList.contains('ok') || chuno.busy) return; if (k === a) { chuno.busy = 1; b.classList.add('ok'); chup(); good(); await wait(450); if (!await jawab(o[k])) await wait(300); chuno.busy = 0; const d = dRes; d.hold = null; d.close(k); } else { first = false; chup(); b.classList.add('no'); bad(); } }; await pr; return first; };
 async function sawal(nm, aao, Q, jao) { await say(L.rishi, nm, aao); kn = 0; for (const [q, o, a, p] of Q) if (await chuno(L.rishi, nm, q, o, a)) kn += p; await say(L.rishi, nm, jao); tick1('gy'); }
 const quiz = () => sawal('ऋषि', 'यात्री, अयोध्या घूम आए? तो मेरे तीन सवालों के जवाब दो।', [['अयोध्या किस नदी के किनारे बसी थी?', ['गंगा', 'सरयू', 'नर्मदा'], 1, 40], ['अयोध्या के राजा कौन थे?', ['राजा जनक', 'राजा दशरथ', 'राजा सुग्रीव'], 1, 30], ['अयोध्या किस वंश की राजधानी थी?', ['सूर्यवंश', 'चंद्रवंश', 'यदुवंश'], 0, 30]], 'बहुत अच्छे! तुमने अयोध्या को सिर्फ़ देखा नहीं, समझा भी है।');
 
@@ -277,7 +281,7 @@ if (LV === 2) {
 document.querySelectorAll('#st .two').forEach(e => { e.hidden = false; }); $('lvn').textContent = LV === 2 ? 'लेवल 2: पुत्रेष्टि यज्ञ।' : 'लेवल 1: अयोध्या नगरी।'; $('l' + LV).classList.add('on'); $('l1').onclick = () => LV !== 1 && goLv(1); $('l2').onclick = () => LV !== 2 && goLv(2); if (!khula) { $('l2').disabled = true; $('l2').textContent = 'लेवल 2: पहले लेवल 1 पूरा करो'; }
 const pickG = g => { SV.girl = g; save(); $('g0').classList.toggle('on', !g); $('g1').classList.toggle('on', !!g); makeMe(); }; $('g0').onclick = () => pickG(0); $('g1').onclick = () => pickG(1); pickG(SV.girl);
 try { const n = JSON.parse(localStorage.getItem('shriram1') || 'null')?.name; if (n) $('sn').textContent = `${n}, ${LV === 2 ? 'महाराज दशरथ के यज्ञ में साथ चलो।' : 'यात्री बनकर त्रेतायुग की अयोध्या में चलो।'}`; } catch {}
-let yT = 2; const begin = async (m, P) => { audio(); $('st').hidden = true; $('hb').hidden = false; ['a-shankh', 'a-ghanta', 'a-dhol', 'kv1', 'kv2', 'kv3', 'kv4'].forEach(load); loop('bgm', .2, mg); loop('a-jungle', .22, sg); loop('a-lehar', 0, sg);
+let yT = 2; const begin = async (m, P) => { audio(); $('st').hidden = true; $('hb').hidden = false; ['a-shankh', 'a-ghanta', 'a-dhol', 'kv1', 'kv2', 'kv3', 'kv4'].forEach(load); setTimeout(jawabLoad, 5000); loop('bgm', .2, mg); loop('a-jungle', .22, sg); loop('a-lehar', 0, sg);
   if (LV === 2) {
     loop('../a-aag', 0, sg); ['y0-kv1', 'y0-dash1', 'y0-vash1', 'y3-kv2', 'y4-kv3', 'y5-kv4'].forEach(load);
     if (P) { P.f.forEach(i => { feathers[i].visible = false; }); pankh = P.f.length; $('pn').textContent = pankh + '/5'; }

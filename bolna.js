@@ -10,7 +10,8 @@ for(const k of['mala','quiz','puzzle','memory','baan','shabd','rang','paheli','l
 const spk=(e,ids)=>{if(e.nextElementSibling?.classList.contains('spk'))return;const b=document.createElement('button');b.type='button';b.className='spk';b.dataset.a='bolo';b.dataset.l=ids;b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/></svg>सुनो';e.after(b)};
 act.bolo=d=>{if(!S.snd){S.snd=true;save()}bolo([d.l])};
 const scanG=()=>{const g=$('#game');if(g.hidden)return;const l=[];if(bolP){l.push(bolP);bolP=''}const q=g.querySelector('.q,.quote .y');if(q&&!q.dataset.bol){const b=BOLA(q.textContent);q.dataset.bol=1;if(b){bolA=b[1]||null;l.push(b[0]);const h=q.closest('.quote')||q;spk(h,b[0])}else bolA=null}if(l.length)bolo(l,l[0][0]==='i'?450:200)};
-const jawab=ok=>bolo(ok?[pick2(['r-ok1','r-ok2']),bolA]:[pick2(['r-no1','r-no2']),bolA],ok?420:380);
+// सही जवाब बोला जाए, गलत पर चुप
+const jawab=ok=>ok?bolo([pick2(['r-ok1','r-ok2']),bolA],420):bolRok();
 new MutationObserver(m=>{scanG();const e=$('#qm');if(e&&!e.dataset.bol&&e.textContent.trim()){e.dataset.bol=1;if(bolA)jawab(!/^सही जवाब है/.test(e.textContent))}}).observe($('#game'),{childList:true,subtree:true,characterData:true});
 {const o=act.gya;act.gya=(d,b)=>{const live=!(GY.busy||GY.cur<0);o(d,b);if(live&&bolA)jawab(!b.classList.contains('no'))}}
 // नतीजे के डिब्बे

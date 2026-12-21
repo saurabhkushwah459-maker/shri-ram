@@ -75,6 +75,18 @@ const sit = (g, k) => {
   g.children.forEach(c => { c.position.y -= drop; });
   if (g.l) g.l.forEach(l => { if (k === 2) l.visible = true; });
 };
+// नमस्ते: दोनों कोहनियाँ बाहर, हथेलियाँ सीने के सामने जुड़ी हुई, उँगलियाँ ऊपर
+const JOD = [.032, 1.16, .262], _v = () => new T.Vector3(), DN = new T.Vector3(0, -1, 0);
+const namaste = g => {
+  if (g.jod) return g.jod; const L1 = .27, L2 = .27, rot = [-1, 1].map(s => {
+    const S = g.a[s > 0 ? 1 : 0].position, sh = _v().set(s * Math.abs(S.x), 1.33, 0), d = _v().set(s * JOD[0], JOD[1], JOD[2]).sub(sh), D = d.length(); d.normalize();
+    const c = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - c * c)), pole = _v().set(s * .75, -1, -.1); pole.addScaledVector(d, -pole.dot(d)).normalize();
+    const u = d.clone().multiplyScalar(c).addScaledVector(pole, h).normalize(), v = _v().set(s * JOD[0], JOD[1], JOD[2]).sub(sh).addScaledVector(u, -L1).normalize();
+    const A = new T.Quaternion().setFromUnitVectors(DN, u), B = new T.Quaternion().setFromUnitVectors(DN, v.applyQuaternion(A.clone().invert())), e = q => { const x = new T.Euler().setFromQuaternion(q); return [x.x, x.y, x.z]; };
+    return [e(A), e(B)]; });
+  const sk = g.o.skin || '#c08050', hath = part(b => { for (const s of [-1, 1]) { b.add('paint', ball(10, 8), sk, [s * .017, .05, 0], [.019, .062, .043]); b.add('paint', ball(8, 6), sk, [s * .03, .045, -.036], [.013, .042, .015], [.35, 0, 0]); for (let i = 0; i < 4; i++) b.add('paint', ball(6, 5), sk, [s * .0135, .118 - Math.abs(i - 1.4) * .006, -.029 + i * .0195], [.0125, .058, .0112]); } });
+  hath.position.set(0, JOD[1] - (g.sit || 0), JOD[2] + .012); hath.rotation.x = .16; hath.visible = false; g.add(hath); return g.jod = { rot, hath };
+};
 const mix = (o, k, v, t) => { o[k] += (v - o[k]) * t; };
 // हर frame: चलना, साँस लेना, प्रणाम, बातें करना
 export const animate = (g, T0, dt, speed = 0) => {
@@ -84,7 +96,6 @@ export const animate = (g, T0, dt, speed = 0) => {
   g.body.rotation.x = w * .07 + (g.air ? .1 : 0); g.body.rotation.y = -sw * .13; g.body.scale.y = 1 + Math.sin(t * 1.7) * .006;
   if (g.l && !g.sit) { g.l[0].rotation.x = g.air ? -.7 : sw; g.l[1].rotation.x = g.air ? .4 : -sw; }
   let L = [-sw * .8, .1, -.25 - w * .4], R = [sw * .8, .1, -.25 - w * .4];
-  if (g.pose === 'namaste') { L = [-.62, -.42, -1.95]; R = L; }
   if (g.pose === 'talk') { L = [-.5 + Math.sin(t * 2.6) * .22, .16, -1.1 + Math.sin(t * 3.1) * .25]; }
   if (g.pose === 'bless') { R = [-1.25, .05, -1.15]; }
   if (g.pose === 'spear') { R = [-.5, .12, -1.07]; }
@@ -92,7 +103,9 @@ export const animate = (g, T0, dt, speed = 0) => {
   if (g.pose === 'reach') { L = [-1.3, 0, -.25]; R = L; }
   if (g.pose === 'patra') { L = [-.72, -.12, -.95]; R = L; }
   if (g.pose === 'wave') { R = [-.4, 1.9 + Math.sin(t * 7) * .25, -.5]; }
-  [L, R].forEach((v, i) => { const a = g.a[i], s = i ? 1 : -1; mix(a.rotation, 'x', v[0], q); mix(a.rotation, 'z', s * v[1], q); mix(a.f.rotation, 'x', v[2], q); });
+  const J = g.pose === 'namaste' ? namaste(g) : null; let far = 0;
+  [L, R].forEach((v, i) => { const a = g.a[i], s = i ? 1 : -1, [A, F] = J ? J.rot[i] : [[v[0], 0, s * v[1]], [v[2], 0, 0]]; 'xyz'.split('').forEach((k, n) => { mix(a.rotation, k, A[n], q); mix(a.f.rotation, k, F[n], q); far = Math.max(far, Math.abs(a.rotation[k] - A[n]), Math.abs(a.f.rotation[k] - F[n])); }); });
+  if (g.jod) g.jod.hath.visible = !!J && far < .22;
   mix(g.head.rotation, 'x', g.pose === 'namaste' ? .32 : g.pose === 'talk' ? Math.sin(t * 3) * .05 : 0, q);
   if (!g.look) mix(g.head.rotation, 'y', w > .2 ? 0 : Math.sin(t * .5) * .25, q);
 };
