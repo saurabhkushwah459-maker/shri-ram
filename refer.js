@@ -1,6 +1,6 @@
 // Refer code: दोस्त code डाले तो उसे 1000 point एक बार। बुलाने वाले को हर नए दोस्त पर 1000 point।
 // Database हो तो बुलाने वाले को अपने आप, वरना दोस्त के "धन्यवाद link" से।
-const SITE='https://saurabhkushwah459-maker.github.io/shri-ram/',RP=1000,WEB=!window.claude,RK='shriram-ref',AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const SITE=location.origin+location.pathname.replace(/index\.html$/,''),RP=1000,WEB=!window.claude,RK='shriram-ref',AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rh=(s,n)=>{let h=2166136261;for(const c of 'राम:'+s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;let o='';for(let i=0;i<n;i++){h=Math.imul(h^(h>>>13),1540483477)>>>0;o+=AB[(h>>>7)%32]}return o};
 const cln=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''),okC=c=>/^RAM[A-Z0-9]{6}$/.test(c)&&rh(c.slice(3,8),1)===c[8];
 const myC=()=>{if(!okC(S.rc)){let b='';for(let i=0;i<5;i++)b+=AB[Math.random()*32|0];S.rc='RAM'+b+rh(b,1);save()}return S.rc};
