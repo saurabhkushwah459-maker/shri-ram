@@ -5,5 +5,5 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(C
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('shriram-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()).then(()=>caches.open(V)).then(async c=>{for(const f of REST)if(!await c.match(f))try{await c.add(f)}catch{}})));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||r.headers.has('range'))return;const font=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);if(u.origin!==location.origin&&!font)return;
 const put=x=>{if(x&&(x.ok||x.type==='opaque')&&x.status!==206){const k=x.clone();caches.open(V).then(c=>c.put(r,k)).catch(()=>{})}return x};
-if(r.mode==='navigate'||/\.(js|css|html|webmanifest)$/.test(u.pathname)&&!font)e.respondWith(fetch(r).then(put).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))));
+if(r.mode==='navigate'||/\.(js|css|html|webmanifest)$/.test(u.pathname)&&!font)e.respondWith(fetch(r.mode==='navigate'?r.url:r,{cache:'no-cache'}).then(put).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))));
 else e.respondWith(caches.match(r).then(m=>m||fetch(r).then(put)))});
