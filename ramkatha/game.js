@@ -236,7 +236,7 @@ let paused = false; const setP = () => { $('p2').textContent = 'संगीत:
 const pause = () => { if (mode !== 'play') return; paused = true; jx = jy = 0; setP(); $('pa').hidden = false; ac?.suspend(); }; const resume = () => { paused = false; $('pa').hidden = true; ac?.resume(); };
 $('mn').onclick = pause; $('p1').onclick = resume; $('p2').onclick = () => { SV.music = SV.music ? 0 : 1; save(); vol(); setP(); }; $('p3').onclick = () => { SV.snd = SV.snd ? 0 : 1; save(); vol(); setP(); }; $('p4').onclick = () => { lite = !lite; SV.lite = lite; save(); qual(); setP(); }; $('p5').onclick = () => { PG.m = 0; PG.p = null; save(); location.reload(); };
 // घर लौटना
-const inApp = Q0, goHome = () => inApp.has('app') ? parent.postMessage({ rk: 'close' }, location.origin) : location.reload();
+const inApp = Q0, goHome = () => window.__ghar();
 $('hb').onclick = () => { paused = true; jx = jy = 0; ac?.suspend(); $('gt').textContent = `अभी तक का खेल save है। दोबारा आओगे तो ठीक यहीं से शुरू होगा।`; if (mode === 'play' && !me.pose) yaad(); $('gh').hidden = false; }; $('g3').onclick = goHome; $('g4').onclick = () => { $('gh').hidden = true; paused = false; ac?.resume(); };
 // नक्शा: ऊपर महल, नीचे द्वार, बाईं तरफ़ सरयू
 const PL = [['मुख्य द्वार', 0, 62], ['सरयू घाट', -39, 14], ['घाट की घंटी', -38, 31], ['फव्वारा', -7, 18], ['बाज़ार', 32, 4], ['राजमहल', 0, -47], ['शिव मंदिर', -26, -38]], MB = [-66, 64, -82, 92];
@@ -255,7 +255,7 @@ const drawMap = () => {
 };
 const closeMap = () => { $('mv').hidden = true; paused = false; ac?.resume(); }; $('mx').onclick = closeMap;
 $('mp').onclick = () => { if (mode !== 'play' || lock) return; if (vanIn()) { toast('ये वन है। केसरिया झंडे ही रास्ता बताते हैं'); hintT = -99; return; } paused = true; jx = jy = 0; $('mv').hidden = false; $('mh').textContent = hallIn() ? 'आप अभी राजमहल के अंदर हो।' : 'नीला तीर आप हो, लाल निशान वहाँ जहाँ जाना है। किसी जगह को दबाओ तो उसका रास्ता दिखेगा।'; drawMap(); };
- if (inApp.has('app')) { const back = () => parent.postMessage({ rk: 'close' }, location.origin); $('p6').hidden = $('hm').hidden = false; $('p6').onclick = $('hm').onclick = back; if (inApp.get('snd') === '0') SV.snd = SV.music = 0; }
+ if (inApp.has('app')) { const back = goHome; $('p6').hidden = $('hm').hidden = false; $('p6').onclick = $('hm').onclick = back; if (inApp.get('snd') === '0') SV.snd = SV.music = 0; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { ac?.suspend(); if (mode === 'play') pause(); } else if (!paused) ac?.resume(); });
 
 // ---------- quality ----------

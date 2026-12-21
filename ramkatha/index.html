@@ -71,8 +71,11 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 </div>
 <div id="rot"><b class="d" style="font-size:34px;color:#ffc24a">Phone सीधा पकड़ो</b>ये गेम खड़ी screen पर चलता है।</div>
 <script>
+// घर लौटना: पहले app से सीधे कहो, फिर संदेश से, और फिर भी गेम खुला रहे तो app का page ही खोल दो
+window.__ghar=()=>{const g=new URL('../',location.href).href,jao=()=>{try{top.location.href=g}catch{location.href=g}};if(parent===window){location.href=g;return}
+setTimeout(jao,900);try{if(parent.kathaBand){parent.kathaBand();return}}catch{}try{parent.postMessage({rk:'close'},location.origin)}catch{jao()}};
 // Phone में 3D न चले या file न उतरे, तो साफ़ बताओ और वापस जाने दो
-{const i=document.getElementById.bind(document),app=/[?&]app/.test(location.search),b=i('hm');if(app){b.hidden=false;b.onclick=()=>parent.postMessage({rk:'close'},location.origin)}
+{const i=document.getElementById.bind(document),app=/[?&]app/.test(location.search),b=i('hm');if(app){b.hidden=false;b.onclick=window.__ghar}
 const no=t=>{if(window.__rk)return;i('go').textContent=t;i('go').disabled=true;document.querySelectorAll('.two').forEach(e=>{e.hidden=true});i('sn').textContent=''};
 let gl=null;try{gl=document.createElement('canvas').getContext('webgl2')}catch{}
 if(!gl)no('इस phone में 3D गेम नहीं चल पाएगा');else{gl.getExtension('WEBGL_lose_context')?.loseContext();addEventListener('error',()=>no('गेम नहीं खुला। Internet देखकर दोबारा खोलो'),true);addEventListener('unhandledrejection',()=>no('गेम नहीं खुला। दोबारा खोलो'))}}
