@@ -10,6 +10,7 @@ export const HALL = 400;            // दरबार शहर से दू�
 
 // ज़मीन की ऊँचाई
 export const ground = (x, z) => {
+  if (x > 600) return 0;
   if (x > 300) return z < -16.5 ? 1.05 : z < -13 ? Math.min(3, Math.floor((-13 - z) / 1.17 + 1)) * .35 : 0;
   if (x < -41 && z > -26 && z < 48) return -Math.min(9, Math.floor((-41 - x) / 1.15 + 1)) * .26;
   if (Math.abs(x) < 15 && z < -49) return Math.min(6, Math.floor((-49 - z) / .9 + 1)) * .27;
@@ -112,7 +113,7 @@ const naav = () => part(b => {
   b.add('cloth', lathe([[1, 0], [.8, .32], [0, .62]], 4), C.saf, [0, 2.15, -.3], [1.35, 1, 1.5], [0, .785, 0]); b.add('paint', cyl(1, 5), '#8a5a2e', [1, -.6, .8], [.04, 2.6, .04], [.3, 0, -.5]);
 });
 
-export const makeWorld = (scene, hi) => {
+export const makeWorld = (scene, hi, yagya) => {
   const city = new T.Group(), hall = new T.Group(); scene.add(city, hall); hall.visible = false;
   const b = new Build(52), tick = [], W = { city, hall, tick, people: [], spots: {}, flames: [] };
 
@@ -174,7 +175,7 @@ export const makeWorld = (scene, hi) => {
   bell.position.set(-39.5, 2.75, 32.5); city.add(bell); W.bell = bell; bell.swing = 0; tick.push((t, dt) => { bell.swing = Math.max(0, bell.swing - dt * .45); bell.rotation.x = Math.sin(t * 6.5) * bell.swing * .8; });
 
   // पेड़ और फूल
-  for (const z of [54.5, 45.5, 36, -3.6, -13.5, -23.8, -35]) for (const s of [-1, 1]) { tree(b, s * 5.5, z, .62, 0); wall(s * 5.5, z, .7, .7, 2); jhaad(b, s * 5.5, z + 1.2, .6); }
+  for (const z of [54.5, 45.5, 36, -3.6, -13.5, -23.8, ...(yagya ? [] : [-35])]) for (const s of [-1, 1]) { tree(b, s * 5.5, z, .62, 0); wall(s * 5.5, z, .7, .7, 2); jhaad(b, s * 5.5, z + 1.2, .6); }
   for (const [x, z, s, q] of [[-15, 25.5, 1, 0], [15.5, 23, 1.1, 0], [-37, 23.5, 1.25, 0], [-37, 5, 1, 1], [-37.6, -14, 1.2, 1], [17, -3.5, .9, 2], [46, 16.5, 1.1, 0], [21, 17.5, .9, 2], [-26, 27, 1, 0], [30, 36, 1.2, 0], [44, 36, 1.1, 2], [-27, -32, 1.2, 0], [-14, -42, 1, 0], [18, -42, 1, 0], [32, -45, 1.2, 0], [-14, 78, 1.4, 0], [15, 82, 1.5, 0], [-18, 92, 1.3, 1], [20, 95, 1.5, 0], [-30, 74, 1.6, 0], [34, 74, 1.7, 0], [-8, 101, 1.3, 0], [10, 103, 1.2, 1]]) { tree(b, x, z, s, q); wall(x, z, .8 * s, .8 * s, 2); }
   for (let i = 0; i < 46; i++) { const x = rnd(-60, 60), z = rnd(66, 108); if (Math.abs(x) > 12) jhaad(b, x, z, rnd(.8, 1.5)); }
   for (let i = 0; i < 26; i++) tree(b, rnd(-75, 95), rnd(112, 150), rnd(1.3, 2.2), i % 5 === 0 ? 1 : 0);
@@ -311,3 +312,5 @@ export const makeWorld = (scene, hi) => {
   W.spots = { bell: [-39.5, 32.5], diye: [[-42.8, 21], [-42.8, 23.4], [-42.8, 25.8]], pankh: [[-14.4, 62.6, 0], [15.9, 55.6, 0], [-37, 47.6, 0], [47.5, 20.5, 0], [-18.6, -48.6, 0]] };
   return W;
 };
+
+export { C, tree, jhaad, mala, deep, kalash };

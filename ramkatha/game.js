@@ -3,10 +3,17 @@ import { T, M, makeMaterials, part, box, cyl, ball, ring, lathe, smooth, clamp }
 import { person, animate } from './people.js';
 import { makeWorld, walls, ground, WATER, HALL, SUN, SHOPS } from './ayodhya.js';
 import { BOL } from './bol.js';
+import { BOL2 } from './bol2.js';
+import { makeYagya, RAAH, VAN } from './yagya.js';
+import { level2 } from './lev2.js';
 
 const $ = s => document.getElementById(s), KEY = 'ramkatha1', wait = ms => new Promise(r => setTimeout(r, ms));
 let SV = { m: 0, stars: 0, done: 0, girl: 0, music: 1, snd: 1, lite: null }; try { SV = { ...SV, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch {} };
+// कौन सा लेवल: हर लेवल का हिसाब अलग रहता है
+const Q0 = new URLSearchParams(location.search), khula = SV.done || +Q0.get('k') > 0 || Q0.get('lv') === '2', LV = khula && (Q0.get('lv') || SV.lv) == 2 ? 2 : 1, PG = LV === 2 ? (SV.l2 ??= { m: 0, stars: 0, done: 0, p: null }) : SV;
+const goLv = n => { SV.lv = n; save(); Q0.delete('lv'); location.replace(location.pathname + '?' + Q0); };
+if (LV === 2) Object.assign(BOL, BOL2);
 const weak = (navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 5; let lite = SV.lite ?? weak;
 
 // ---------- आवाज़ ----------
@@ -23,7 +30,7 @@ let vo = null; const hush = () => { try { vo?.stop(); } catch {} vo = null; };
 // सामने वाला बोले: नई बात शुरू हो या पुरानी बंद हो, तो पिछली आवाज़ रुक जाती है
 let bs = null, bid = 0; const chup = () => { bid++; try { bs?.stop(); } catch {} bs = null; };
 const bolo = async (f, fin) => { chup(); const id = bid, s = await play(f, .95); if (!s) { if (id === bid) fin(); return; } if (id !== bid) { try { s.stop(); } catch {} return; } bs = s; s.onended = () => { if (id === bid) { bs = null; fin(); } }; };
-const BM = [['n', 'mata', 'bachcha'], ['sadhu', 'kv1'], ['phool', 'kumhar', 'phal', 'kapda', 'sunar'], ['sainik'], ['dash', 'mantri', 'rishi', 'kv2']], bolLoad = i => { if (ac) Object.values(BOL).forEach(([f]) => { if (BM[i]?.some(p => f.startsWith('b-' + p))) load(f); }); };
+const BM = [['n', 'mata', 'bachcha'], ['sadhu', 'kv1'], ['phool', 'kumhar', 'phal', 'kapda', 'sunar'], ['sainik'], ['dash', 'mantri', 'rishi', 'kv2']], bolLoad = i => { if (ac) Object.values(BOL).forEach(([f]) => { if (LV === 2 ? f.startsWith(`y${i + 1}-`) : BM[i]?.some(p => f.startsWith('b-' + p))) load(f); }); };
 const talkOver = async (n, subs) => { hush(); const id = talkOver.id = {}; const s = await play(n, 1.15); if (talkOver.id !== id) { try { s?.stop(); } catch {} return; } vo = s; const t0 = clock; $('sb').hidden = false; subT = { id, subs, t0 }; };
 let subT = null; const subsTick = () => { if (!subT) return; const t = clock - subT.t0, l = subT.subs, c = [...l].reverse().find(q => t >= q[0]); if (c && c[1] === '') { subT = null; $('sb').hidden = true; return; } if (c && $('sb').textContent !== c[1]) $('sb').textContent = c[1]; };
 const noSub = () => { talkOver.id = null; hush(); subT = null; $('sb').hidden = true; };
@@ -47,24 +54,32 @@ const sky = new T.Mesh(new T.SphereGeometry(800, 24, 14), new T.ShaderMaterial({
   #include <colorspace_fragment>
   }` })); scene.add(sky);
 
-const W = makeWorld(scene, !lite);
+const W = makeWorld(scene, !lite, LV === 2);
 // लौ
 const fT = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 96; const x = c.getContext('2d'), g = x.createRadialGradient(32, 62, 2, 32, 56, 34); g.addColorStop(0, '#fff8d8'); g.addColorStop(.3, '#ffcf4a'); g.addColorStop(.65, '#ff7a1cbb'); g.addColorStop(1, '#ff3a0000'); x.fillStyle = g; x.beginPath(); x.moveTo(32, 2); x.bezierCurveTo(38, 30, 60, 48, 52, 74); x.bezierCurveTo(46, 94, 18, 94, 12, 74); x.bezierCurveTo(4, 48, 26, 30, 32, 2); x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
 const flames = []; const flame = (x, y, z, s, par = scene) => { const f = new T.Sprite(new T.SpriteMaterial({ map: fT, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); f.position.set(x, y, z); f.s = s; f.p = x * 3 + z; par.add(f); flames.push(f); return f; };
 W.flames.forEach(f => flame(...f, f[0] > 300 ? W.hall : W.city));
+if (LV === 2) {
+  // यज्ञशाला के बीच से गुज़रने वाले राहगीर हटाओ, और मोर पंख नई जगह
+  W.walkers.filter(o => o.position.z < -40).forEach(o => { W.people.splice(W.people.indexOf(o), 1); o.removeFromParent(); });
+  makeYagya(scene, W, flame, !lite); W.spots.pankh = [[-27.5, -34], [18, 9.4], [-36.8, 19.6], [VAN - 20.4, 14.6], [VAN + 23.4, -3]];
+}
 
 // ---------- खिलाड़ी ----------
 const looks = [{ skin: '#c98a5a', dhoti: '#fff3d8', border: '#c3281c', kurta: '#2f7a8c', sash: '#f47b0b', turban: '#f08a24', bag: 1, tilak: '#c3141c', shoe: '#6b3a1c' }, { skin: '#d09a68', fem: 1, dhoti: '#f08a24', border: '#f0b23a', blouse: '#c3281c', odh: '#ffd23c', bag: 1 }];
 let me; const makeMe = () => { const o = me; me = person(looks[SV.girl ? 1 : 0]); me.scale.setScalar(.95); scene.add(me); if (o) { me.position.copy(o.position); me.rotation.copy(o.rotation); scene.remove(o); } else { me.position.set(0, 0, 80); me.rotation.y = Math.PI; } }; makeMe();
 const blob = new T.Mesh(new T.CircleGeometry(.42, 16).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#2a1206', transparent: true, opacity: .3, depthWrite: false })); scene.add(blob);
 let vy = 0, spd = 0, yaw = 0, pit = .26, dist = 5.4, lastDrag = -9, clock = 0, mode = 'menu', jx = 0, jy = 0; const keys = {};
-const hallIn = () => me.position.x > 300;
+const hallIn = () => me.position.x > 300 && me.position.x < 600, vanIn = () => me.position.x > 600;
+let lock = false, hintT = 0; const setLock = v => { lock = v; me.visible = !v; $('jo').hidden = $('jm').hidden = v; };
 
 // ---------- निशान ----------
 const mark = part(b => { b.add('gold', cyl(0, 4), '#ffd35c', [0, .62, 0], [.3, .62, .3], [3.1416, 0, 0]); b.add('gold', ball(8, 6), '#fff0b0', [0, .82, 0], .1); }); mark.traverse(o => { o.castShadow = false; });
 const halo = new T.Mesh(new T.RingGeometry(.62, .8, 32).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#ffd35c', transparent: true, opacity: .8, depthWrite: false })); scene.add(mark, halo);
 const NT = 14, trail = new T.InstancedMesh(new T.CircleGeometry(.13, 10).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#ffb92e', transparent: true, opacity: .95, depthWrite: false }), NT); trail.frustumCulled = false; scene.add(trail);
 const ND = { s: [0, 80], a: [0, 60], b: [0, 25], w: [-9, 12], e: [9, 12], n: [0, 0], g: [-36.4, 12], gd: [-39.6, 22], gb: [-38.4, 30], b1: [18, 5], b2: [32, 4], b3: [40, 6], p: [0, -36], p2: [1, -51] }, ED = 's-a a-b b-w b-e w-n e-n w-g g-gd gd-gb e-b1 n-b1 b1-b2 b2-b3 n-p p-p2'.split(' ').map(e => e.split('-'));
+if (LV === 2) { Object.assign(ND, { q1: [7.6, -37.6], q2: [7.6, -49] }); ED.splice(ED.findIndex(e => e[0] === 'p' && e[1] === 'p2'), 1, ['p', 'q1'], ['q1', 'q2'], ['q2', 'p2']); ED.push(['p', 'r1'], ['r1', 'r2'], ['r2', 'r3']); Object.assign(ND, { r1: [-7.6, -36], r2: [-17, -38.6], r3: [-23, -34] });
+  RAAH.forEach((p, i) => { ND['v' + i] = [VAN + p[0], p[1]]; if (i) ED.push(['v' + (i - 1), 'v' + i]); }); [['w1', -19, 17, 'v2'], ['w2', -24, 8, 'w1'], ['w3', 18, 3, 'v4'], ['w4', 25, -4, 'w3']].forEach(([k, x, z, a]) => { ND[k] = [VAN + x, z]; ED.push([k, a]); }); }
 const D2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // बीच में दीवार तो नहीं?
 const clear = (A, B) => { const d = D2(A, B), n = Math.ceil(d / .5), r = .3; for (let i = 1; i < n; i++) { const x = A[0] + (B[0] - A[0]) * i / n, z = A[1] + (B[1] - A[1]) * i / n; for (const [a, b, c, e] of walls) if (x > a - r && x < c + r && z > b - r && z < e + r) return false; } return true; };
@@ -80,15 +95,16 @@ let mi = -1, tasks = [], acts = [], tgt = null, kn = 0; const L = W.log;
 const at = (o, r = 2.5) => ({ p: [o.position.x, o.position.z], r, npc: o });
 const hudM = () => { const m = MI[mi]; $('mt').textContent = m ? m.t : ''; $('ml').innerHTML = tasks.map(t => `<li class="${t.k ? 'k' : ''}">${t.t}${t.n ? ` (${t.c || 0}/${t.n})` : ''}</li>`).join(''); };
 // ठीक वही जगह याद रखना: मिशन, कौन से काम हुए, कहाँ खड़े हो, मोर पंख
-const yaad = () => { if (mi < 0) return; const all = tasks.every(t => t.k), p = me.position; if (all && SV.m <= mi) return;
-  SV.p = { m: all ? SV.m : mi, k: all ? {} : Object.fromEntries(tasks.filter(t => t.c).map(t => [t.id, t.c])), g: all ? [] : acts.filter(a => a.key && a.gone).map(a => a.key), x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +me.rotation.y.toFixed(2), f: feathers.flatMap((f, i) => f.visible ? [] : [i]) }; save(); };
-const tick1 = id => { const t = tasks.find(q => q.id === id); if (!t || t.k) return; t.c = (t.c || 0) + 1; if (!t.n || t.c >= t.n) { t.k = 1; good(); } else tone(700, .2, .1); hudM(); if (tasks.every(q => q.k)) next(); else yaad(); };
+const yaad = () => { if (mi < 0 || lock) return; const all = tasks.every(t => t.k), p = me.position; if (all && PG.m <= mi) return;
+  PG.p = { m: all ? PG.m : mi, k: all ? {} : Object.fromEntries(tasks.filter(t => t.c).map(t => [t.id, t.c])), g: all ? [] : acts.filter(a => a.key && a.gone).map(a => a.key), x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +me.rotation.y.toFixed(2), f: feathers.flatMap((f, i) => f.visible ? [] : [i]) }; save(); };
+const tick1 = id => { hintT = clock; const t = tasks.find(q => q.id === id); if (!t || t.k) return; t.c = (t.c || 0) + 1; if (!t.n || t.c >= t.n) { t.k = 1; good(); } else tone(700, .2, .1); hudM(); if (tasks.every(q => q.k)) next(); else yaad(); };
 const done = id => tasks.find(q => q.id === id)?.k;
 const toast = t => { $('tl').innerHTML = `<div id="ts"></div>`; $('ts').textContent = t; const q = $('ts'); setTimeout(() => q.remove(), 3300); };
-const next = async () => { const m = MI[mi]; tgt = null; if (m?.end) await m.end(); if (mi < MI.length - 1) { toast(`मिशन ${mi + 1} पूरा!`); play('a-ghanta', .5); SV.m = mi + 1; save(); await wait(900); start(mi + 1); } };
-let dest = null; const start = i => { mi = i; dest = null; const m = MI[i]; bolLoad(i); setTimeout(() => bolLoad(i + 1), 9000); tasks = m.k.map(q => ({ ...q })); acts = m.a(); hudM(); m.go?.(); };
+const next = async () => { const m = MI[mi]; tgt = null; if (m?.end) await m.end(); if (mi < MI.length - 1) { toast(`मिशन ${mi + 1} पूरा!`); play('a-ghanta', .5); PG.m = mi + 1; save(); await wait(900); start(mi + 1); } };
+let dest = null; const start = (i, P) => { mi = i; hintT = clock; dest = null; const m = MI[i]; bolLoad(i); setTimeout(() => bolLoad(i + 1), 9000); tasks = m.k.map(q => ({ ...q })); acts = m.a(); if (P && i !== 3) wapas(P); hudM(); return m.go?.(P); };
+const wapas = P => { tasks.forEach(t => { if (P.k[t.id]) { t.c = P.k[t.id]; if (!t.n || t.c >= t.n) t.k = 1; } }); acts.forEach(a => { if (P.g.includes(a.key)) a.gone = 1; }); };
 
-const MI = [
+let MI = [
   { t: 'मिशन 1: अयोध्या में प्रवेश', k: [{ id: 'n1', t: 'द्वार पर नगरवासी से मिलो' }, { id: 'n2', t: 'राजमार्ग पर माता जी से मिलो' }, { id: 'ch', t: 'छोटे बच्चे से मिलो' }], a: () => [
     { ...at(L.n1), id: 'n1', l: 'बात करो', f: async () => { await say(L.n1, 'नगरवासी', 'स्वागत है यात्री! आप अयोध्या नगरी में पधारे हैं।'); tick1('n1'); } },
     { ...at(L.n2), id: 'n2', l: 'बात करो', f: async () => { await say(L.n2, 'नगरवासी', 'हमारे महाराज दशरथ जी के शासन में पूरी नगरी सुख और शांति से रहती है।'); tick1('n2'); } },
@@ -109,8 +125,8 @@ const MI = [
   { t: 'मिशन 5: राजा दशरथ का दरबार', k: [{ id: 'ra', t: 'महाराज दशरथ के पास जाओ' }, { id: 'pr', t: 'महाराज को प्रणाम करो' }, { id: 'gy', t: 'ऋषि के 3 सवालों के जवाब दो' }], a: () => [
     { p: [HALL, -12], r: 2.6, id: 'ra', auto: 1, f: async () => { await say(L.dashrath, 'राजा दशरथ', 'अयोध्या में आपका स्वागत है। हमारे राज्य में सभी नागरिकों का सुख और कल्याण ही हमारा सबसे बड़ा कर्तव्य है।'); await say(L.mantri, 'मंत्री', 'महाराज, आपकी न्यायप्रियता और प्रजा के प्रति प्रेम के कारण अयोध्या समृद्ध है।'); tick1('ra'); } },
     { p: [HALL, -12.4], r: 3, id: 'pr', on: () => done('ra'), l: 'प्रणाम करो', f: async () => { me.pose = 'namaste'; L.dashrath.pose = 'bless'; face(me, L.dashrath); camTo(HALL + 1.9, 2.1, -9.6, HALL - .1, 1.75, -18); talkOver('kv3', [[0, 'राजा दशरथ अपने पराक्रम, दयालुता और धर्मनिष्ठा के लिए प्रसिद्ध थे।'], [5.3, 'उनका राज्य सूर्यवंश की गौरवशाली परंपरा को'], [8.5, 'आगे बढ़ा रहा था।'], [10.3, '']]); await until(() => !subT, 12000); me.pose = ''; L.dashrath.pose = ''; cc = null; tick1('pr'); } },
-    { ...at(L.rishi, 3), id: 'gy', on: () => done('pr'), l: 'बात करो', f: quiz },
-    { p: [HALL + 3.1, -15.4], r: 1.9, id: 'pl', opt: 1, on: () => done('pr'), l: 'पालना देखो', f: () => say(W.palna, 'खाली पालना', 'पालना खाली है। महाराज दशरथ के यहाँ अभी कोई संतान नहीं है।') }], go: () => {}, end: samapt }
+    { ...at(L.rishi, 3), id: 'gy', on: () => done('pr'), l: 'बात करो', f: () => quiz() },
+    { p: [HALL + 3.1, -15.4], r: 1.9, id: 'pl', opt: 1, on: () => done('pr'), l: 'पालना देखो', f: () => say(W.palna, 'खाली पालना', 'पालना खाली है। महाराज दशरथ के यहाँ अभी कोई संतान नहीं है।') }], go: () => {}, end: () => samapt() }
 ];
 
 const until = async (f, max = 1e9) => { const e = clock + max / 1000; while (!f() && clock < e) await wait(60); };
@@ -128,18 +144,16 @@ const say = (o, name, text, opts) => new Promise(res => {
   $('dl').hidden = false; $('dn').textContent = name; $('op').innerHTML = ''; $('dx').hidden = true; const vb = BOL[text] || BOL[name + ': ' + text], who = npcNow, still = () => { if (who?.pose === 'talk') who.pose = who.was || ''; }; let bolta = !!vb && !!SV.snd;
   let i = 0, fin = false; const T1 = [...text], t0 = performance.now(), cps = bolta ? T1.length / (vb[1] * .9) : 58, end = () => { if (fin) return; fin = true; clearInterval(tm); $('dt').textContent = text; if (!bolta) still(); if (opts) opts.forEach((t, k) => { const b = document.createElement('button'); b.textContent = t; b.onclick = e => { e.stopPropagation(); close(k, b); }; $('op').append(b); }); else $('dx').hidden = false; };
   const tm = setInterval(() => { i = (performance.now() - t0) / 1000 * cps; $('dt').textContent = T1.slice(0, Math.floor(i)).join(''); if (i >= T1.length) end(); }, 34);
-  const close = (k, b) => { if (dRes?.hold) { dRes.hold(k, b); return; } chup(); still(); $('dl').hidden = true; dRes = null; npcNow = null; cc = null; me.visible = true; mode = 'play'; $('hud').hidden = false; tone(520, .08, .05); res(k); };
+  const close = (k, b) => { if (dRes?.hold) { dRes.hold(k, b); return; } chup(); still(); $('dl').hidden = true; dRes = null; npcNow = null; cc = null; me.visible = !lock; mode = 'play'; $('hud').hidden = false; tone(520, .08, .05); res(k); };
   if (bolta) bolo(vb[0], () => { bolta = false; if (fin) still(); });
   dRes = { tap: () => { if (!fin) end(); else if (!opts) close(0); }, close };
 });
 $('dl').onclick = () => dRes?.tap(); $('dx').onclick = e => { e.stopPropagation(); dRes?.tap(); };
 
-async function quiz() {
-  await say(L.rishi, 'ऋषि', 'यात्री, अयोध्या घूम आए? तो मेरे तीन सवालों के जवाब दो।');
-  const Q = [['अयोध्या किस नदी के किनारे बसी थी?', ['गंगा', 'सरयू', 'नर्मदा'], 1, 40], ['अयोध्या के राजा कौन थे?', ['राजा जनक', 'राजा दशरथ', 'राजा सुग्रीव'], 1, 30], ['अयोध्या किस वंश की राजधानी थी?', ['सूर्यवंश', 'चंद्रवंश', 'यदुवंश'], 0, 30]];
-  kn = 0; for (const [q, o, a, p] of Q) { let first = true; const pr = say(L.rishi, 'ऋषि', q, o); dRes.hold = async (k, b) => { if (b.classList.contains('ok') || quiz.busy) return; if (k === a) { quiz.busy = 1; b.classList.add('ok'); good(); if (first) kn += p; await wait(750); quiz.busy = 0; const d = dRes; d.hold = null; d.close(k); } else { first = false; b.classList.add('no'); bad(); } }; await pr; }
-  await say(L.rishi, 'ऋषि', 'बहुत अच्छे! तुमने अयोध्या को सिर्फ़ देखा नहीं, समझा भी है।'); tick1('gy');
-}
+// सही जवाब चुनने तक रुको; पहली बार में सही हो तो true
+const chuno = async (npc, nm, q, o, a) => { let first = true; const pr = say(npc, nm, q, o); dRes.hold = async (k, b) => { if (b.classList.contains('ok') || chuno.busy) return; if (k === a) { chuno.busy = 1; b.classList.add('ok'); good(); await wait(750); chuno.busy = 0; const d = dRes; d.hold = null; d.close(k); } else { first = false; b.classList.add('no'); bad(); } }; await pr; return first; };
+async function sawal(nm, aao, Q, jao) { await say(L.rishi, nm, aao); kn = 0; for (const [q, o, a, p] of Q) if (await chuno(L.rishi, nm, q, o, a)) kn += p; await say(L.rishi, nm, jao); tick1('gy'); }
+const quiz = () => sawal('ऋषि', 'यात्री, अयोध्या घूम आए? तो मेरे तीन सवालों के जवाब दो।', [['अयोध्या किस नदी के किनारे बसी थी?', ['गंगा', 'सरयू', 'नर्मदा'], 1, 40], ['अयोध्या के राजा कौन थे?', ['राजा जनक', 'राजा दशरथ', 'राजा सुग्रीव'], 1, 30], ['अयोध्या किस वंश की राजधानी थी?', ['सूर्यवंश', 'चंद्रवंश', 'यदुवंश'], 0, 30]], 'बहुत अच्छे! तुमने अयोध्या को सिर्फ़ देखा नहीं, समझा भी है।');
 
 // ---------- scene ----------
 const look = new T.Vector3(0, 1.5, 70); let cine = null, skip = false; $('sk').onclick = () => { skip = true; };
@@ -155,21 +169,23 @@ async function dwar() {
   mode = 'cine'; hudOn(false); play('a-dhol', .5); W.khula = .01; walls.splice(walls.indexOf(W.gateWall), 1); const p = me.position; await film([[p.x + 2, 3, p.z + 5], [0, 6.5, -44], [0, 5, -51], [0, 4, -58.6]], [[0, 4.5, -60], [0, 6, -61], [0, 5, -64], [0, 4.4, -72]], 4.6); fade(1); await wait(750); darbar(); tick1('an');
   W.hall.position.y = 0; const f = film([[HALL + 4, 7.6, 18], [HALL - 2.5, 5, 8], [HALL, 3, 0], [HALL, 3.2, 19.5]], [[HALL, 5, -18], [HALL, 3, -18], [HALL, 2.4, -18], [HALL, 2, 0]], 7); fade(0); await f; mode = 'play'; hudOn(true); yaw = 0;
 }
-const darbar = () => { W.city.visible = false; W.hall.visible = true; me.position.set(HALL, 0, 16.5); me.rotation.y = Math.PI; yaw = 0; scene.fog.density = .004; hemi.intensity = 2.5; sun.intensity = 1.5; R.toneMappingExposure = 1.05; };
-const nagar = () => { W.city.visible = true; W.hall.visible = false; scene.fog.density = .0034; hemi.intensity = 1.9; sun.intensity = 3.3; R.toneMappingExposure = 1.12; };
-async function samapt() {
+const darbar = keep => { W.city.visible = false; W.hall.visible = true; if (W.van) W.van.visible = false; if (!keep) { me.position.set(HALL, 0, 16.5); me.rotation.y = Math.PI; yaw = 0; } scene.fog.color.set('#f5b970'); hemi.color.set('#ffe9cc'); scene.fog.density = .004; hemi.intensity = 2.5; sun.intensity = 1.5; R.toneMappingExposure = 1.05; };
+const nagar = () => { W.city.visible = true; W.hall.visible = false; if (W.van) W.van.visible = false; scene.fog.color.set('#f5b970'); hemi.color.set('#ffe9cc'); scene.fog.density = .0034; hemi.intensity = 1.9; sun.intensity = 3.3; R.toneMappingExposure = 1.12; };
+const van = () => { W.city.visible = W.hall.visible = false; W.van.visible = true; scene.fog.color.set('#d9cf94'); scene.fog.density = .0085; hemi.color.set('#f6f0c8'); hemi.intensity = 1.9; sun.intensity = 3.1; R.toneMappingExposure = 1.1; };
+async function samapt(o = {}) {
   $('hb').hidden = true;
   mode = 'cine'; hudOn(false); fade(1); await wait(800); nagar(); me.visible = false; play('a-shankh', .7); play('a-ghanta', .5); skip = false; $('sk').hidden = false; fade(0);
-  const f = film([[-70, 20, 60], [-30, 34, 80], [30, 40, 70], [52, 44, 20], [20, 40, 40]], [[0, 4, 0], [0, 6, -10], [0, 8, -30], [0, 10, -50], [0, 14, -64]], 15); talkOver('kv4', [[0, 'आपने अयोध्या नगरी की यात्रा पूरी कर ली है।'], [3.4, 'लेकिन इस महान नगरी की कहानी में अभी बहुत कुछ बाकी है।'], [7.6, 'एक ऐसा दिव्य अध्याय आने वाला है,'], [9.9, 'जो पूरी अयोध्या के इतिहास को बदल देगा।'], [13.2, '']]); await f; noSub(); $('sk').hidden = true;
-  const st = 1 + (pankh >= 3) + (kn === 100); SV.stars = Math.max(SV.stars, st); const first = !SV.done; SV.done = 1; SV.m = 0; SV.p = null; save(); good(); play('a-ghanta', .5);
+  const f = film(...(o.film || [[[-70, 20, 60], [-30, 34, 80], [30, 40, 70], [52, 44, 20], [20, 40, 40]], [[0, 4, 0], [0, 6, -10], [0, 8, -30], [0, 10, -50], [0, 14, -64]], 15])); talkOver(o.vo || 'kv4', o.subs || [[0, 'आपने अयोध्या नगरी की यात्रा पूरी कर ली है।'], [3.4, 'लेकिन इस महान नगरी की कहानी में अभी बहुत कुछ बाकी है।'], [7.6, 'एक ऐसा दिव्य अध्याय आने वाला है,'], [9.9, 'जो पूरी अयोध्या के इतिहास को बदल देगा।'], [13.2, '']]); await f; noSub(); $('sk').hidden = true;
+  const st = 1 + (pankh >= 3) + (kn === 100); PG.stars = Math.max(PG.stars, st); const first = !PG.done; PG.done = 1; PG.m = 0; PG.p = null; save(); good(); play('a-ghanta', .5);
   const s = v => `<svg viewBox="0 0 24 24" fill="${v ? '#ffc24a' : '#ffffff22'}"><path d="M12 1.800l3.100 6.600 7.200.9-5.300 5 1.400 7.100L12 17.900l-6.400 3.500L7 14.300l-5.300-5 7.200-.9z"/></svg>`;
-  $('rs').innerHTML = `<h2>लेवल पूरा हुआ!</h2><p>अयोध्या नगरी</p><div class="st" role="img" aria-label="${st} सितारे">${s(1)}${s(st > 1)}${s(st > 2)}</div><dl><dt>मिशन पूरे</dt><dd>5/5</dd><dt>मोर पंख (3 पर सितारा)</dt><dd>${pankh}/5</dd><dt>ज्ञान (पहली बार में सही)</dt><dd>${kn}/100</dd></dl><div class="nx"><b class="d" style="font-size:22px;color:#ffc24a">अगला अध्याय</b><p>लेवल 2: राजा दशरथ का जीवन। जल्दी आ रहा है।</p></div><button class="go" id="ra">फिर से खेलो</button>`; $('rs').hidden = false; $('ra').onclick = () => location.reload();
-  if (inApp.has('app')) { parent.postMessage({ rk: 'done', level: 1, stars: st }, location.origin); $('rs').insertAdjacentHTML('beforeend', '<button class="al" id="rh">श्री राम app पर लौटो</button>'); $('rh').onclick = $('p6').onclick; }
+  $('rs').innerHTML = `<h2>लेवल पूरा हुआ!</h2><p>${o.naam || 'अयोध्या नगरी'}</p><div class="st" role="img" aria-label="${st} सितारे">${s(1)}${s(st > 1)}${s(st > 2)}</div><dl><dt>मिशन पूरे</dt><dd>5/5</dd><dt>मोर पंख (3 पर सितारा)</dt><dd>${pankh}/5</dd><dt>ज्ञान (पहली बार में सही)</dt><dd>${kn}/100</dd>${LV === 2 ? `<dt>कुल अंक</dt><dd>${100 + kn}/200</dd>` : ''}</dl><div class="nx"><b class="d" style="font-size:22px;color:#ffc24a">अगला अध्याय</b><p>${o.agla || 'लेवल 2: पुत्रेष्टि यज्ञ'}</p>${o.aglaT ? `<p>${o.aglaT}</p>` : ''}</div>${LV === 1 ? '<button class="go" id="rn">लेवल 2 खेलो</button>' : ''}<button class="${LV === 1 ? 'al' : 'go'}" id="ra">फिर से खेलो</button>`; if (LV === 1) $('rn').onclick = () => goLv(2); $('rs').hidden = false; $('ra').onclick = () => location.reload();
+  if (inApp.has('app')) { parent.postMessage({ rk: 'done', level: LV, stars: st }, location.origin); $('rs').insertAdjacentHTML('beforeend', '<button class="al" id="rh">श्री राम app पर लौटो</button>'); $('rh').onclick = $('p6').onclick; }
 }
 
 // ---------- हर frame ----------
 const push = (x, z, r) => { for (let k = 0; k < 2; k++) for (const [a, b, c, d] of walls) { if (x > a - r && x < c + r && z > b - r && z < d + r) { const nx = clamp(x, a, c), nz = clamp(z, b, d); let dx = x - nx, dz = z - nz, q = Math.hypot(dx, dz); if (q > 1e-4) { if (q < r) { x = nx + dx / q * r; z = nz + dz / q * r; } } else { const e = [x - a, c - x, z - b, d - z], m = Math.min(...e); if (m === e[0]) x = a - r; else if (m === e[1]) x = c + r; else if (m === e[2]) z = b - r; else z = d + r; } } }
-  for (const o of W.people) if (!o.v && o.parent === (hallIn() ? W.hall : W.city)) { const dx = x - o.position.x, dz = z - o.position.z, q = Math.hypot(dx, dz), R1 = o.sit ? .8 : .72; if (q < R1 && q > .001) { x = o.position.x + dx / q * R1; z = o.position.z + dz / q * R1; } }
+  for (const o of W.people) if (!o.v && !o.off && (hallIn() ? o.parent === W.hall : vanIn() ? o.parent === W.van : o.parent === W.city || (W.mandap && o.parent === W.mandap))) { const dx = x - o.position.x, dz = z - o.position.z, q = Math.hypot(dx, dz), R1 = o.sit ? .8 : .72; if (q < R1 && q > .001) { x = o.position.x + dx / q * R1; z = o.position.z + dz / q * R1; } }
+  if (x > 600) { x = clamp(x, VAN - 27, VAN + 27); z = clamp(z, -47, 46); }
   if (x < 300) { x = clamp(x, -50.8, 60); z = clamp(z, -63, 105); if (z > 61) x = clamp(x, -27, 27); } return [x, z]; };
 const blocked = (x, y, z) => { for (const [a, b, c, d, h] of walls) if (x > a - .15 && x < c + .15 && z > b - .15 && z < d + .15 && y < h) return true; return false; };
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)); const tv = new T.Vector3(), tl = new T.Vector3(), o3 = new T.Object3D(); let cd = 5.4, hot = null, stepT = 0, rT = 0, rt = null, near2 = null;
@@ -178,25 +194,25 @@ const tick = dt => {
   clock += dt; const p = me.position; subsTick();
   // चलना
   let X = jx, Y = jy; if (keys.a) X = -1; if (keys.d) X = 1; if (keys.w) Y = 1; if (keys.s) Y = -1; const mag = Math.min(1, Math.hypot(X, Y)); let v = 0;
-  if (mode === 'play' && mag > .12 && me.pose === '') { const an = Math.atan2(X, Y), dir = yaw + Math.PI - an; v = mag > .82 ? 6.6 : mag * 4.4; me.rotation.y += wrap(dir - me.rotation.y) * Math.min(1, dt * 11); if (clock - lastDrag > .9) { const e = wrap(me.rotation.y + Math.PI - yaw); if (Math.abs(e) < 2.5) yaw += e * dt * 1.25 * Math.min(1, Math.abs(an) * 1.5 + .15); } }
+  if (mode === 'play' && mag > .12 && me.pose === '' && !lock) { const an = Math.atan2(X, Y), dir = yaw + Math.PI - an; v = mag > .82 ? 6.6 : mag * 4.4; me.rotation.y += wrap(dir - me.rotation.y) * Math.min(1, dt * 11); if (clock - lastDrag > .9) { const e = wrap(me.rotation.y + Math.PI - yaw); if (Math.abs(e) < 2.5) yaw += e * dt * 1.25 * Math.min(1, Math.abs(an) * 1.5 + .15); } }
   spd += (v - spd) * Math.min(1, dt * 9); if (spd > .05) { const r = push(p.x + Math.sin(me.rotation.y) * spd * dt, p.z + Math.cos(me.rotation.y) * spd * dt, .4); p.x = r[0]; p.z = r[1]; stepT += dt * spd; if (stepT > 2.1 && !me.air) { stepT = 0; tone(90 + Math.random() * 30, .05, .03); } }
   const gy = ground(p.x, p.z); if (me.air) { vy -= 15 * dt; p.y += vy * dt; if (p.y <= gy) { p.y = gy; me.air = 0; } } else p.y += (gy - p.y) * Math.min(1, dt * 14);
   animate(me, clock, dt, spd); blob.position.set(p.x, gy + .03, p.z); blob.visible = me.visible;
   // दुनिया
-  W.tick.forEach(f => f(clock, dt, p)); const inH = hallIn() && W.hall.visible; for (const o of W.people) { if (o.parent === W.hall ? !inH : !W.city.visible) continue; const far = Math.hypot(o.position.x - cam.position.x, o.position.z - cam.position.z); if (o.parent === W.city) o.visible = far < (lite ? 55 : 95); if (o.visible && (far < 45 || !o.v)) animate(o, clock, dt, o.sp || 0); }
+  W.tick.forEach(f => f(clock, dt, p)); for (const o of W.people) { const P = o.parent; if (P === W.hall || (W.van && P === W.van) ? !P.visible : !W.city.visible) continue; const far = Math.hypot(o.position.x - cam.position.x, o.position.z - cam.position.z); if (P === W.city || (W.van && (P === W.van || P === W.mandap))) o.visible = !o.off && far < (lite ? 55 : 95); if (o.visible && (far < 45 || !o.v)) animate(o, clock, dt, o.sp || 0); }
   for (const f of flames) { const s = f.s * (1 + Math.sin(clock * 11 + f.p) * .1 + Math.sin(clock * 17 + f.p * 2) * .06); f.scale.set(s * .8, s * 1.25, 1); }
   for (const b of boats) { b.t += dt; const k = smooth((b.t - .8) / 3.2), x = b.x0 - k * 9.5 - Math.max(0, b.t - 4) * .35; b.g.position.set(x, x < -51 ? WATER + .06 + Math.sin(clock * 1.6 + b.z0) * .04 : Math.max(WATER + .06, ground(x, b.z0) + .05 + Math.sin(k * 3.14) * .3), b.z0 + Math.max(0, b.t - 3) * .3); }
   feathers.forEach((g, i) => { if (!g.visible) return; g.rotation.y = clock * 1.6 + i; g.position.y = 1.15 + Math.sin(clock * 2 + i) * .12; if (mode === 'play' && Math.hypot(g.position.x - p.x, g.position.z - p.z) < 1.5) { g.visible = false; pankh++; $('pn').textContent = pankh + '/5'; good(); toast('मोर पंख मिला!'); } });
-  if (!hallIn()) { lv('a-lehar', clamp(1 - (p.x + 50) / 34, 0, 1) * .4); lv('a-jungle', .22); } else { lv('a-lehar', 0); lv('a-jungle', .04); } lv('bgm', bs || (vo && subT) ? .07 : .2);
+  if (!hallIn()) { lv('a-lehar', clamp(1 - (p.x + 50) / 34, 0, 1) * .4); lv('a-jungle', vanIn() ? .42 : .22); if (W.Y) lv('../a-aag', vanIn() ? 0 : Math.min(1, W.Y.agni.k) * clamp(1 - (Math.hypot(p.x, p.z + 42) - 4) / 16, 0, 1) * .55); } else { lv('a-lehar', 0); lv('a-jungle', .04); } lv('bgm', bs || (vo && subT) ? .07 : .2);
   // पास क्या है
   if (mode === 'play') {
     const l = acts.filter(a => (!a.on || a.on()) && !done(a.id) && !a.gone && (a.id !== 'v0' || done('du'))); hot = null; let bd = 1e9; near2 = null; let nb = 1e9;
     for (const a of l) { const d = Math.hypot(a.p[0] - p.x, a.p[1] - p.z); if (d < a.r && d < bd) { hot = a; bd = d; } if (!a.opt && d < nb) { nb = d; near2 = a; } }
     if (hot?.auto) { const a = hot; hot = null; a.gone = 1; a.f(); }
-    const ac1 = $('ac'), s = hot && me.pose === '' ? hot.l : ''; if (ac1.hidden !== !s) ac1.hidden = !s; if (s && ac1.textContent !== s) ac1.textContent = s; if (dest && (hallIn() || D2(dest.p, [p.x, p.z]) < 3)) { if (!hallIn()) toast(dest.n + ' आ गया!'); dest = null; } tgt = dest || near2;
+    const ac1 = $('ac'), s = hot && me.pose === '' ? hot.l : ''; if (ac1.hidden !== !s) ac1.hidden = !s; if (s && ac1.textContent !== s) ac1.textContent = s; if (dest && (hallIn() || D2(dest.p, [p.x, p.z]) < 3)) { if (!hallIn()) toast(dest.n + ' आ गया!'); dest = null; } tgt = dest || near2; if (tgt?.hint && clock - hintT < 14) tgt = null;
     if (!me.pose && !me.air && (yT -= dt) < 0) { yT = 2; yaad(); }
   } else hot = null;
-  const show = mode === 'play' && tgt; mark.visible = halo.visible = trail.visible = !!show; if (show) { const gx = tgt.npc ? tgt.npc.position.x : tgt.p[0], gz = tgt.npc ? tgt.npc.position.z : tgt.p[1], sh = tgt.npc ? (tgt.npc.sit ? 1.35 : 2.05 * tgt.npc.scale.y) + tgt.npc.position.y : 1.5 + ground(gx, gz); mark.position.set(gx, sh + Math.sin(clock * 3) * .1, gz); mark.rotation.y = clock * 2; const hy = ground(tgt.p[0], tgt.p[1]) + .06; halo.position.set(tgt.npc && !tgt.npc.sit && !W.hall.visible && mi !== 2 ? gx : tgt.p[0], hy, tgt.npc && !tgt.npc.sit && mi !== 2 ? gz : tgt.p[1]); halo.scale.setScalar(1 + Math.sin(clock * 4) * .12);
+  const show = mode === 'play' && tgt && !lock; mark.visible = halo.visible = trail.visible = !!show; if (show) { const gx = tgt.npc ? tgt.npc.position.x : tgt.p[0], gz = tgt.npc ? tgt.npc.position.z : tgt.p[1], sh = tgt.npc ? (tgt.npc.sit ? 1.35 : 2.05 * tgt.npc.scale.y) + tgt.npc.position.y : 1.5 + ground(gx, gz); mark.position.set(gx, sh + Math.sin(clock * 3) * .1, gz); mark.rotation.y = clock * 2; const hy = ground(tgt.p[0], tgt.p[1]) + .06; halo.position.set(tgt.npc && !tgt.npc.sit && !W.hall.visible && mi !== 2 && LV === 1 ? gx : tgt.p[0], hy, tgt.npc && !tgt.npc.sit && mi !== 2 && LV === 1 ? gz : tgt.p[1]); halo.scale.setScalar(1 + Math.sin(clock * 4) * .12);
     if ((rT -= dt) < 0) { rT = .35; rt = route([p.x, p.z], tgt.p); } let k = 0, off = (clock * 1.6) % 1.3 + 1; for (let i = 0; i < rt.length - 1 && k < NT; i++) { const A = i ? rt[i] : [p.x, p.z], B = rt[i + 1], d = D2(A, B); while (off < d && k < NT) { const q = off / d, x = A[0] + (B[0] - A[0]) * q, z = A[1] + (B[1] - A[1]) * q; o3.position.set(x, ground(x, z) + .05, z); o3.scale.setScalar(1 - k / NT * .6); o3.updateMatrix(); trail.setMatrixAt(k++, o3.matrix); off += 1.3; } off -= d; } for (; k < NT; k++) { o3.scale.setScalar(0); o3.updateMatrix(); trail.setMatrixAt(k, o3.matrix); } trail.instanceMatrix.needsUpdate = true; }
   // camera
   if (cine) { cine.t += dt; if (skip) cine.t = cine.dur; const k = clamp(cine.t / cine.dur, 0, 1), e = k * .65 + smooth(k) * .35; cam.position.copy(cine.a.getPoint(e)); look.copy(cine.b.getPoint(e)); if (k >= 1) { const r = cine.r; cine = null; cd = 5.4; r(); } }
@@ -218,9 +234,9 @@ $('ac').onclick = doAct; $('jm').onpointerdown = jump; const KM = { ArrowUp: 'w'
 addEventListener('keydown', e => { if (KM[e.key]) keys[KM[e.key]] = 1; else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); mode === 'talk' ? dRes?.tap() : jump(); } else if ((e.key === 'e' || e.key === 'Enter') && !e.target.closest('button')) { mode === 'talk' ? dRes?.tap() : doAct(); } else if (e.key === 'Escape') { if (!$('mv').hidden) closeMap(); else pause(); } }); addEventListener('keyup', e => { if (KM[e.key]) keys[KM[e.key]] = 0; });
 let paused = false; const setP = () => { $('p2').textContent = 'संगीत: ' + (SV.music ? 'चालू' : 'बंद'); $('p3').textContent = 'आवाज़ें: ' + (SV.snd ? 'चालू' : 'बंद'); $('p4').textContent = 'हल्का mode: ' + (lite ? 'चालू' : 'बंद'); };
 const pause = () => { if (mode !== 'play') return; paused = true; jx = jy = 0; setP(); $('pa').hidden = false; ac?.suspend(); }; const resume = () => { paused = false; $('pa').hidden = true; ac?.resume(); };
-$('mn').onclick = pause; $('p1').onclick = resume; $('p2').onclick = () => { SV.music = SV.music ? 0 : 1; save(); vol(); setP(); }; $('p3').onclick = () => { SV.snd = SV.snd ? 0 : 1; save(); vol(); setP(); }; $('p4').onclick = () => { lite = !lite; SV.lite = lite; save(); qual(); setP(); }; $('p5').onclick = () => { SV.m = 0; SV.p = null; save(); location.reload(); };
+$('mn').onclick = pause; $('p1').onclick = resume; $('p2').onclick = () => { SV.music = SV.music ? 0 : 1; save(); vol(); setP(); }; $('p3').onclick = () => { SV.snd = SV.snd ? 0 : 1; save(); vol(); setP(); }; $('p4').onclick = () => { lite = !lite; SV.lite = lite; save(); qual(); setP(); }; $('p5').onclick = () => { PG.m = 0; PG.p = null; save(); location.reload(); };
 // घर लौटना
-const inApp = new URLSearchParams(location.search), goHome = () => inApp.has('app') ? parent.postMessage({ rk: 'close' }, location.origin) : location.reload();
+const inApp = Q0, goHome = () => inApp.has('app') ? parent.postMessage({ rk: 'close' }, location.origin) : location.reload();
 $('hb').onclick = () => { paused = true; jx = jy = 0; ac?.suspend(); $('gt').textContent = `अभी तक का खेल save है। दोबारा आओगे तो ठीक यहीं से शुरू होगा।`; if (mode === 'play' && !me.pose) yaad(); $('gh').hidden = false; }; $('g3').onclick = goHome; $('g4').onclick = () => { $('gh').hidden = true; paused = false; ac?.resume(); };
 // नक्शा: ऊपर महल, नीचे द्वार, बाईं तरफ़ सरयू
 const PL = [['मुख्य द्वार', 0, 62], ['सरयू घाट', -39, 14], ['घाट की घंटी', -38, 31], ['फव्वारा', -7, 18], ['बाज़ार', 32, 4], ['राजमहल', 0, -47], ['शिव मंदिर', -26, -38]], MB = [-66, 64, -82, 92];
@@ -238,7 +254,7 @@ const drawMap = () => {
   x.save(); x.translate(X(p.x), Y(p.z)); x.rotate(Math.PI - (hallIn() ? Math.PI : me.rotation.y)); x.fillStyle = '#1b4fa8'; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -13); x.lineTo(10, 10); x.lineTo(0, 5); x.lineTo(-10, 10); x.closePath(); x.stroke(); x.fill(); x.restore();
 };
 const closeMap = () => { $('mv').hidden = true; paused = false; ac?.resume(); }; $('mx').onclick = closeMap;
-$('mp').onclick = () => { if (mode !== 'play') return; paused = true; jx = jy = 0; $('mv').hidden = false; $('mh').textContent = hallIn() ? 'आप अभी राजमहल के अंदर हो।' : 'नीला तीर आप हो, लाल निशान वहाँ जहाँ जाना है। किसी जगह को दबाओ तो उसका रास्ता दिखेगा।'; drawMap(); };
+$('mp').onclick = () => { if (mode !== 'play' || lock) return; if (vanIn()) { toast('ये वन है। केसरिया झंडे ही रास्ता बताते हैं'); hintT = -99; return; } paused = true; jx = jy = 0; $('mv').hidden = false; $('mh').textContent = hallIn() ? 'आप अभी राजमहल के अंदर हो।' : 'नीला तीर आप हो, लाल निशान वहाँ जहाँ जाना है। किसी जगह को दबाओ तो उसका रास्ता दिखेगा।'; drawMap(); };
  if (inApp.has('app')) { const back = () => parent.postMessage({ rk: 'close' }, location.origin); $('p6').hidden = $('hm').hidden = false; $('p6').onclick = $('hm').onclick = back; if (inApp.get('snd') === '0') SV.snd = SV.music = 0; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { ac?.suspend(); if (mode === 'play') pause(); } else if (!paused) ac?.resume(); });
 
@@ -248,19 +264,38 @@ const qual = () => { const sh = !lite; pr = Math.min(devicePixelRatio || 1, lite
 let last = performance.now(), slow = 0, fast = 0; const frame = t => { requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; if (paused || window.__hold) return; const dt = Math.min(.05, raw); if (raw < .5 && mode !== 'menu') { if (raw > .034) slow++; else fast++; if (slow + fast > 150) { if (slow > 95) { if (!lite) { lite = true; qual(); } else if (pr > .8) { pr = Math.max(.75, pr - .2); size(); } } slow = fast = 0; } } tick(dt); R.render(scene, cam); };
 
 // ---------- शुरुआत ----------
+if (LV === 2) {
+  const cinema = async f => { mode = 'cine'; hudOn(false); await f(); mode = 'play'; hudOn(true); };
+  const tween = async (ms, f) => { const t0 = clock; for (;;) { const k = clamp((clock - t0) * 1000 / ms, 0, 1); f(k); if (k >= 1) return; await wait(16); } };
+  const snap = () => { cc = null; const p = me.position, cp = Math.cos(pit); cd = dist; cam.position.set(p.x + Math.sin(yaw) * cp * cd, p.y + 1.75 + Math.sin(pit) * cd, p.z + Math.cos(yaw) * cp * cd); look.set(p.x, p.y + 1.75, p.z); hintT = clock; };
+  const L2 = level2({ W, say, tick1, done, at, toast, wait, play, good, bad, tone, camTo, fade, talkOver, noSub, chuno, cinema, tween, snap, darbar, nagar, van, yaad, samapt, face, quiz: sawal,
+    film: async (a, b, d) => { await film(a, b, d); camTo(...a.at(-1), ...b.at(-1)); }, me: () => me, look: () => looks[SV.girl ? 1 : 0], lock: setLock, yaw: v => { yaw = v; }, cc: v => { cc = v; }, count: id => tasks.find(q => q.id === id)?.c || 0,
+    skip: v => { skip = false; $('sk').hidden = !v; }, skipped: () => skip, title: (a, b) => { $('tl').innerHTML = '<div id="ti"><p></p><h1></h1></div>'; const t = $('tl').firstChild; t.children[0].textContent = a; t.children[1].textContent = b; setTimeout(() => t.remove(), 5100); } });
+  MI = L2.MI; MI.opening = L2.opening;
+}
+// लेवल चुनना
+document.querySelectorAll('#st .two').forEach(e => { e.hidden = false; }); $('lvn').textContent = LV === 2 ? 'लेवल 2: पुत्रेष्टि यज्ञ।' : 'लेवल 1: अयोध्या नगरी।'; $('l' + LV).classList.add('on'); $('l1').onclick = () => LV !== 1 && goLv(1); $('l2').onclick = () => LV !== 2 && goLv(2); if (!khula) { $('l2').disabled = true; $('l2').textContent = 'लेवल 2: पहले लेवल 1 पूरा करो'; }
 const pickG = g => { SV.girl = g; save(); $('g0').classList.toggle('on', !g); $('g1').classList.toggle('on', !!g); makeMe(); }; $('g0').onclick = () => pickG(0); $('g1').onclick = () => pickG(1); pickG(SV.girl);
-try { const n = JSON.parse(localStorage.getItem('shriram1') || 'null')?.name; if (n) $('sn').textContent = `${n}, यात्री बनकर त्रेतायुग की अयोध्या में चलो।`; } catch {}
+try { const n = JSON.parse(localStorage.getItem('shriram1') || 'null')?.name; if (n) $('sn').textContent = `${n}, ${LV === 2 ? 'महाराज दशरथ के यज्ञ में साथ चलो।' : 'यात्री बनकर त्रेतायुग की अयोध्या में चलो।'}`; } catch {}
 let yT = 2; const begin = async (m, P) => { audio(); $('st').hidden = true; $('hb').hidden = false; ['a-shankh', 'a-ghanta', 'a-dhol', 'kv1', 'kv2', 'kv3', 'kv4'].forEach(load); loop('bgm', .2, mg); loop('a-jungle', .22, sg); loop('a-lehar', 0, sg);
+  if (LV === 2) {
+    loop('../a-aag', 0, sg); ['y0-kv1', 'y0-dash1', 'y0-vash1', 'y3-kv2', 'y4-kv3', 'y5-kv4'].forEach(load);
+    if (P) { P.f.forEach(i => { feathers[i].visible = false; }); pankh = P.f.length; $('pn').textContent = pankh + '/5'; }
+    if (!m && !P) { await MI.opening(); start(0); $('hi').hidden = false; $('hi').textContent = 'बाएँ गोले से चलो। दाईं तरफ़ उंगली सरकाकर चारों ओर देखो।'; setTimeout(() => { $('hi').hidden = true; }, 6000); return; }
+    mode = 'play'; hudOn(true); start(m, P); const zn = x => x > 600 ? 2 : x > 300 ? 1 : 0;
+    if (P && mode === 'play' && m !== 3) { const z = W.van.visible ? 2 : W.hall.visible ? 1 : 0; if (zn(P.x) === z) { me.position.set(P.x, ground(P.x, P.z), P.z); me.rotation.y = P.r; yaw = P.r + Math.PI; } else { me.position.set([0, HALL, VAN][z], 0, [-33, 5, 42][z]); me.rotation.y = Math.PI; yaw = 0; } }
+    if (P && mode === 'play') { look.set(me.position.x, 1.5, me.position.z); toast('जहाँ छोड़ा था, वहीं से शुरू'); } return;
+  }
   if (P) {
     if (m === 4) { W.khula = 1; darbar(); }
     if ((P.x > 300) === (m === 4)) { me.position.set(P.x, ground(P.x, P.z), P.z); me.rotation.y = P.r; yaw = P.r + Math.PI; }
     P.f.forEach(i => { feathers[i].visible = false; }); pankh = P.f.length; $('pn').textContent = pankh + '/5'; start(m);
     // सैनिक से बात के तुरंत बाद द्वार खुलता है, इसलिए वो बात दोबारा होगी
-    if (m !== 3) { tasks.forEach(t => { if (P.k[t.id]) { t.c = P.k[t.id]; if (!t.n || t.c >= t.n) t.k = 1; } }); acts.forEach(a => { if (P.g.includes(a.key)) a.gone = 1; }); hudM(); }
+    if (m !== 3) { wapas(P); hudM(); }
     look.set(me.position.x, 1.5, me.position.z); mode = 'play'; hudOn(true); toast('जहाँ छोड़ा था, वहीं से शुरू');
   } else if (!m) { await opening(); $('hi').hidden = false; $('hi').textContent = 'बाएँ गोले से चलो। दाईं तरफ़ उंगली सरकाकर चारों ओर देखो।'; setTimeout(() => { $('hi').hidden = true; }, 7500); start(0); }
   else { const s = [0, [-9, 12], [12, 6], [0, -20], 0][m]; if (m === 4) { W.khula = 1; darbar(); } else { me.position.set(s[0], 0, s[1]); me.rotation.y = m === 1 ? -1.57 : m === 2 ? 1.57 : Math.PI; yaw = me.rotation.y + Math.PI; } mode = 'play'; hudOn(true); start(m); if (m === 4) tick1('an'); } };
-const aage = SV.p || SV.m > 0, naya = () => { SV.m = 0; SV.p = null; save(); begin(0); }, wahi = () => { const P = SV.p; begin(P ? P.m : SV.m, P); };
+const aage = PG.p || PG.m > 0, naya = () => { PG.m = 0; PG.p = null; save(); begin(0); }, wahi = () => { const P = PG.p; begin(P ? P.m : PG.m, P); };
 $('go').onclick = aage ? wahi : naya; $('rz').onclick = naya; if (aage) { $('rz').hidden = false; $('rz').textContent = 'शुरू से खेलो'; }
-W.city.updateMatrixWorld(true); tick(.016); R.compile(scene, cam); R.render(scene, cam); fade(0); $('go').disabled = false; $('go').textContent = aage ? `आगे खेलो (मिशन ${(SV.p ? SV.p.m : SV.m) + 1})` : SV.done ? 'फिर से शुरू करो' : 'यात्रा शुरू करो'; requestAnimationFrame(frame);
-window.__rk = { T, W, cam, look, R, scene, tick, bol: () => !!bs, begin, start, me: () => me, st: () => ({ mode, mi, tasks, hot: hot?.id, near: near2?.id, clock, pankh, kn, info: R.info.render }), act: doAct, tap: () => dRes?.tap(), choose: k => $('op').children[k]?.click(), set: (x, y) => { jx = x; jy = y; }, yaw: v => v === undefined ? yaw : (yaw = v), route, skip: () => { skip = true; }, walls, tgt: () => tgt };
+W.city.updateMatrixWorld(true); tick(.016); R.compile(scene, cam); R.render(scene, cam); fade(0); $('go').disabled = false; $('go').textContent = aage ? `आगे खेलो (मिशन ${(PG.p ? PG.p.m : PG.m) + 1})` : PG.done ? 'फिर से शुरू करो' : 'यात्रा शुरू करो'; requestAnimationFrame(frame);
+window.__rk = { LV, lock: () => lock, PG, T, W, cam, look, R, scene, tick, bol: () => !!bs, begin, start, me: () => me, st: () => ({ mode, mi, tasks, hot: hot?.id, near: near2?.id, clock, pankh, kn, info: R.info.render }), act: doAct, tap: () => dRes?.tap(), choose: k => $('op').children[k]?.click(), set: (x, y) => { jx = x; jy = y; }, yaw: v => v === undefined ? yaw : (yaw = v), route, skip: () => { skip = true; }, walls, tgt: () => tgt };

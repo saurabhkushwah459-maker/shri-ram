@@ -90,6 +90,7 @@ export const animate = (g, T0, dt, speed = 0) => {
   if (g.pose === 'spear') { R = [-.5, .12, -1.07]; }
   if (g.pose === 'lap') { L = [-.55, .1, -1.0]; R = L; }
   if (g.pose === 'reach') { L = [-1.3, 0, -.25]; R = L; }
+  if (g.pose === 'patra') { L = [-.72, -.12, -.95]; R = L; }
   if (g.pose === 'wave') { R = [-.4, 1.9 + Math.sin(t * 7) * .25, -.5]; }
   [L, R].forEach((v, i) => { const a = g.a[i], s = i ? 1 : -1; mix(a.rotation, 'x', v[0], q); mix(a.rotation, 'z', s * v[1], q); mix(a.f.rotation, 'x', v[2], q); });
   mix(g.head.rotation, 'x', g.pose === 'namaste' ? .32 : g.pose === 'talk' ? Math.sin(t * 3) * .05 : 0, q);
