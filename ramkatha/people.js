@@ -90,6 +90,7 @@ const namaste = g => {
 const mix = (o, k, v, t) => { o[k] += (v - o[k]) * t; };
 // हर frame: चलना, साँस लेना, प्रणाम, बातें करना
 export const animate = (g, T0, dt, speed = 0) => {
+  if (g.naya) { g.naya.pose = g.pose; g.naya.chalo(g.naya, dt, speed); return; }
   const t = T0 + g.ph, q = Math.min(1, dt * 10); mix(g, 'mv', clamp(speed / 4.2, 0, 1.6), Math.min(1, dt * 9));
   const w = g.mv, f = t * (6.2 + w * 3.2), sw = Math.sin(f) * .62 * Math.min(1.15, w);
   const base = g.sit ? 0 : Math.abs(Math.cos(f)) * .045 * w; g.body.position.y = (g.sit ? -g.sit : 0) + base; g.head.position.y = 1.64 - (g.sit || 0) + base + Math.sin(t * 1.7) * .005;

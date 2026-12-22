@@ -1,6 +1,7 @@
 // राम कथा, लेवल 2: पुत्रेष्टि यज्ञ के मिशन और scene
 import { smooth } from './kit.js';
 import { person } from './people.js';
+import { pehno } from './murti.js';
 import { HALL, SHOPS, walls, ground } from './ayodhya.js';
 import { VAN, DHVAJ, CHIZ, RAKHO, NAAM, KUND, SEAT } from './yagya.js';
 import { SUB } from './bol2.js';
@@ -24,7 +25,7 @@ export const level2 = K => {
 
   // ---------- यज्ञ में बैठना ----------
   let me2 = null; const KC = [.15, 3.3, -32.9, 0, 1.15, -42.4];
-  const baitho = () => { Y.sabha(true); Object.values(Y.put).forEach(g => { g.visible = true; }); const me = K.me(); me.position.set(SEAT[0], 0, SEAT[1]); if (!me2) { me2 = person({ ...K.look(), seat: 1, pose: 'namaste' }); me2.scale.setScalar(.95); me2.position.set(SEAT[0], .1, SEAT[1]); me2.rotation.y = Math.atan2(KUND[0] - SEAT[0], KUND[1] - SEAT[1]); W.mandap.add(me2); W.people.push(me2); } raho(me2, true); K.lock(true); };
+  const baitho = () => { Y.sabha(true); Object.values(Y.put).forEach(g => { g.visible = true; }); const me = K.me(); me.position.set(SEAT[0], 0, SEAT[1]); if (!me2) { me2 = person({ ...K.look(), seat: 1, pose: 'namaste' }); me2.scale.setScalar(.95); me2.position.set(SEAT[0], .1, SEAT[1]); me2.rotation.y = Math.atan2(KUND[0] - SEAT[0], KUND[1] - SEAT[1]); W.mandap.add(me2); W.people.push(me2); if (me.chalo) pehno(me2, 'yatri2'); } raho(me2, true); K.lock(true); };
   const utho = () => { if (me2) raho(me2, false); K.lock(false); const me = K.me(); me.position.set(1.5, 0, -38); me.rotation.y = Math.PI; K.yaw(0); };
   const bhabhak = (v = 1.55, ms = 700) => { const a = Y.agni; const b = a.to; a.to = v; setTimeout(() => { if (a.to === v) a.to = b; }, ms); };
 

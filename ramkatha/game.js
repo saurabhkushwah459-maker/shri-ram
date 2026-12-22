@@ -1,7 +1,7 @@
 // राम कथा, लेवल 1: चलना, बातचीत, मिशन, सवाल और scene
 import { T, M, makeMaterials, part, box, cyl, ball, ring, lathe, smooth, clamp } from './kit.js';
 import { person, animate } from './people.js';
-import { yatri, yatriLoad, yatriHai } from './yatri.js';
+import { murti, murtiLoad, murtiHai, pehno } from './murti.js';
 import { makeWorld, walls, ground, WATER, HALL, SUN, SHOPS } from './ayodhya.js';
 import { BOL } from './bol.js';
 import { BOL2 } from './bol2.js';
@@ -72,7 +72,14 @@ if (LV === 2) {
 
 // ---------- खिलाड़ी ----------
 const looks = [{ skin: '#a86c46', dhoti: '#eddfc4', border: '#d8c39a', kurta: '#efe2c8', turban: '#f1e6cf', bag: 1, beard: .5, mooch: 1, shoe: '#6b3a1c' }, { skin: '#d09a68', fem: 1, dhoti: '#f08a24', border: '#f0b23a', blouse: '#c3281c', odh: '#ffd23c', bag: 1 }];
-let me; const makeMe = () => { const o = me; me = !SV.girl && yatriHai() ? yatri() : person(looks[SV.girl ? 1 : 0]); me.scale.setScalar(.95); scene.add(me); if (o) { me.position.copy(o.position); me.rotation.copy(o.rotation); me.visible = o.visible; me.pose = o.pose; me.air = o.air; scene.remove(o); } else { me.position.set(0, 0, 80); me.rotation.y = Math.PI; } }; makeMe(); yatriLoad().then(ok => { if (ok && !SV.girl) makeMe(); });
+let me; const makeMe = () => { const o = me; me = !SV.girl && murtiHai('yatri2') ? murti('yatri2') : person(looks[SV.girl ? 1 : 0]); me.scale.setScalar(.95); scene.add(me); if (o) { me.position.copy(o.position); me.rotation.copy(o.rotation); me.visible = o.visible; me.pose = o.pose; me.air = o.air; scene.remove(o); } else { me.position.set(0, 0, 80); me.rotation.y = Math.PI; } }; makeMe(); 
+// फोटो से बने किरदार: एक-एक करके उतरें, और उतरते ही पुराने वाले की जगह ले लें
+(async () => {
+  if (await murtiLoad('yatri2') && !SV.girl) makeMe();
+  await murtiLoad('dashrath'); [W.log.dashrath, ...(W.Y ? [W.Y.raja, W.Y.rajaV, W.Y.rajaY, W.Y.rajaH] : [])].forEach(p => pehno(p, 'dashrath'));
+  await murtiLoad('vashishth'); [W.log.rishi, W.Y?.vashY].forEach(p => pehno(p, 'vashishth'));
+  if (W.Y) { await murtiLoad('kaushalya'); pehno(W.Y.rani[0][1], 'kaushalya'); }
+})();
 const blob = new T.Mesh(new T.CircleGeometry(.42, 16).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#2a1206', transparent: true, opacity: .3, depthWrite: false })); scene.add(blob);
 let vy = 0, spd = 0, yaw = 0, pit = .26, dist = 5.4, lastDrag = -9, clock = 0, mode = 'menu', jx = 0, jy = 0; const keys = {};
 const hallIn = () => me.position.x > 300 && me.position.x < 600, vanIn = () => me.position.x > 600;
