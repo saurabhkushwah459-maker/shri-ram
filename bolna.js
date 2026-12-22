@@ -1,4 +1,4 @@
-// सब कुछ बोलकर: game का तरीका, सवाल, जवाब, पहेली, चौपाई, रामायण की बातें और नतीजे (सौरभ की आवाज़)
+// सब कुछ बोलकर: game का तरीका, सवाल, जवाब, पहेली, चौपाई, रामायण की बातें और नतीजे
 const BOLA=(()=>{const T={},key=s=>String(s||'').replace(/\s+/g,' ').trim();DATA.quiz.forEach((q,i)=>{T[key(q.q)]=['q-'+i,'a-q'+i]});DATA.paheli.forEach((q,i)=>{T[key(q.q)]=['p-'+i,'a-p'+i]});DATA.chaupai.forEach((c,i)=>{T[key(c[0])]=['c-'+i]});DATA.katha.forEach((k,i)=>{T[key(k)]=['k-'+i]});return t=>T[key(t)]})();
 let bolN=0,bolP='',bolA=null;const bolS={};
 // एक के बाद एक बोलो। कोई और आवाज़ आ जाए तो रुक जाओ।

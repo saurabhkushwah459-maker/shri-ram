@@ -1,4 +1,4 @@
-// असली आवाज़ें: v-*.mp3 बोली हुई lines (सौरभ की आवाज़ और पात्र), a-*.mp3 sound effects। file न मिले तो code वाली पुरानी आवाज़ चलती है।
+// असली आवाज़ें: v-*.mp3 बोली हुई lines (कहानी और पात्र), a-*.mp3 sound effects। file न मिले तो code वाली पुरानी आवाज़ चलती है।
 const BUF={},getB=n=>BUF[n]??=(async()=>{const a=AC();if(!a)throw 0;const r=await fetch(n+'.mp3');if(!r.ok)throw 0;const d=await r.arrayBuffer();return await new Promise((k,j)=>{const p=a.decodeAudioData(d,k,j);p?.then?.(k,j)})})().then(b=>(BUF[n]=b),()=>{delete BUF[n];return null});
 const preload=l=>l.forEach(n=>{if(S.snd&&AC())getB(n)});
 const isB=b=>b&&typeof b.duration==='number';
