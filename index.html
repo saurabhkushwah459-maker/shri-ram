@@ -1,5 +1,12 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="utf-8">
+<script>
+// पुराने पते से आए तो नए पर भेजो, और उसी phone का हिसाब साथ ले जाओ (# के बाद वाला हिस्सा server तक नहीं जाता)
+(()=>{const G='https://shriram-app.pages.dev/',K=['shriram1','shriram-auth','ramkatha1','shriram-samay','shriram-ref','shriram-pages'],L=localStorage,h=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return x};
+try{if(/\.io$/.test(location.hostname)){if(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||/ShriRamApp/.test(navigator.userAgent))return;
+const o={};for(const k of K){const v=L.getItem(k);if(v&&encodeURIComponent(JSON.stringify(o)+v).length<1e6)o[k]=v}window.__ja=1;let n='';try{n=JSON.parse(o.shriram1||'{}').name}catch{}location.replace(G+location.search+(n?'#hisab='+encodeURIComponent(JSON.stringify(o)):''));return}
+if(location.hash.startsWith('#hisab=')){const d=location.hash.slice(7);history.replaceState(null,'',location.pathname+location.search);let r='';try{r=new URL(document.referrer).hostname}catch{}let n='';try{n=JSON.parse(L.getItem('shriram1')||'{}').name}catch{}if(h(r)!==2980986518||n||L.getItem('shriram-auth'))return;const o=JSON.parse(decodeURIComponent(d));for(const k of K)if(typeof o[k]==='string')L.setItem(k,o[k]);L.removeItem('shriram-out')}}catch{}})()
+</script>
 <title>श्री राम</title>
 <meta name="description" content="राम नाम जाप, लेखन और रामायण के 20 games वाली हिंदी भक्ति app।">
 <meta name="theme-color" content="#ffc24a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="श्री राम">
