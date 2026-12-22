@@ -1,5 +1,6 @@
 // अयोध्या नगरी: द्वार, राजमार्ग, सरयू घाट, बाज़ार, महल और दरबार
 import { T, M, Build, part, box, cyl, ball, dome, ring, rock, lathe, onion, plane, rnd, pick, smooth, clamp } from './kit.js';
+import { imaratLoad } from './mahal.js';
 import { person, cow, hathi, mor } from './people.js';
 
 export const walls = [];            // [x0,z0,x1,z1,h] जिनसे टकराते हैं
@@ -22,7 +23,7 @@ export const WATER = -2.05;
 const flags = [];
 const flag = (b, x, y, z, h = 2.4, c = C.saf) => {
   b.add('gold', cyl(1, 6), C.gold, [x, y, z], [.045, h, .045]); b.add('gold', ball(8, 6), C.gold, [x, y + h, z], .1);
-  const p = new T.Vector3(x, y + h - .15, z).applyMatrix4(b.M); flags.push([p, h * .75, c]);
+  const p = new T.Vector3(x, y + h - .15, z).applyMatrix4(b.M); flags.push([p, h * .75, c, b.naam || 0]);
 };
 const kalash = (b, x, y, z, s = 1) => b.add('gold', lathe([[0, 0], [.34, .02], [.2, .16], [.48, .42], [.4, .72], [.16, .86], [.24, .98], [.07, 1.2], [0, 1.65]], 12), C.gold, [x, y, z], s);
 const chhatri = (b, x, y, z, s = 1, c = C.cream, top = C.rose) => b.at([x, y, z], 0, s, () => {
@@ -115,7 +116,7 @@ const naav = () => part(b => {
 
 export const makeWorld = (scene, hi, yagya) => {
   const city = new T.Group(), hall = new T.Group(); scene.add(city, hall); hall.visible = false;
-  const b = new Build(52), tick = [], W = { city, hall, tick, people: [], spots: {}, flames: [] };
+  let b = new Build(52); const tick = [], W = { city, hall, tick, people: [], spots: {}, flames: [] };
 
   // ज़मीन
   for (let i = 0; i < 5; i++) for (let j = -4; j < 4; j++) b.add('grass', plane(), i % 2 === Math.abs(j) % 2 ? '#a5bb5c' : '#9cb355', [i * 40 - 21, -.06, j * 40 + 40], [40, 40, 1], [-1.5708, 0, 0]);
@@ -138,7 +139,8 @@ export const makeWorld = (scene, hi, yagya) => {
     for (let i = 0; i < 4; i++) mala(b, [-w / 2 + i * w / 4, h * .7, z + 1.95], [-w / 2 + (i + 1) * w / 4, h * .7, z + 1.95], 14, .75);
     for (const s of [-1, 1]) for (let i = 0; i < 9; i++) b.add('paint', ball(6, 4), i % 2 ? '#ff8a1c' : '#ffcf3a', [s * (w / 2 - .15), h * .7 - .2 - i * .28, z + 2], .14, 0, 0);
   };
-  gate(60, 9, 8.5, C.sand, true);
+  const PD = new Build(1e6), PM = new Build(1e6); PD.naam = 'dwar'; PM.naam = 'mahal';   // पुराना द्वार और महल: नया उतरते ही हट जाते हैं
+  { const nb = b; b = PD; gate(60, 9, 8.5, C.sand, true); b = nb; }
   // नगर की दीवार
   const parkota = (x, z, w, d) => { wall(x, z, w, d, 5); b.add('stone', box(), C.sand, [x, 0, z], [w, 4.4, d]); b.add('carve', box(), C.pale, [x, 4.2, z], [w + .4, .5, d + .4]); const L = Math.max(w, d), n = Math.floor(L / 1.5); for (let i = 0; i < n; i++) b.add('stone', box(), C.pale, w > d ? [x - w / 2 + (i + .5) * L / n, 4.7, z] : [x, 4.7, z - d / 2 + (i + .5) * L / n], [.85, .75, .85]); };
   parkota(-26, 60, 32, 1.6); parkota(35, 60, 52, 1.6); parkota(61, 2, 1.6, 116); parkota(-26.5, -57, 21, 1.6); parkota(38, -57, 46, 1.6);
@@ -189,6 +191,8 @@ export const makeWorld = (scene, hi, yagya) => {
   // महल
   const pz = -64; b.add('stone', box(), C.sand, [0, 0, pz - 9], [58, 1.62, 26]);
   for (let i = 0; i < 6; i++) b.add('stone', box(), i % 2 ? C.pale : '#ecd2a4', [0, 0, -49.45 - i * .9], [30, .27 * (i + 1), .95]);
+  b.add('pave', box(), '#f6dcb0', [0, 0, -57.3], [31, 1.62, 5.8]);   // सीढ़ी और द्वार के बीच का चबूतरा
+  const nb = b; b = PM;
   for (const s of [-1, 1]) { wall(s * 22, pz - 1, 14.5, 26, 14); b.add('carve', box(), C.sand, [s * 15.6, 0, -51.5], [1.4, 2.4, 5.6]); }
   for (const s of [-1, 1]) {
     b.at([s * 21.5, 1.6, pz - 5], 0, 1, () => {
@@ -204,6 +208,7 @@ export const makeWorld = (scene, hi, yagya) => {
   b.add('carve', cyl(1, 24), C.pale, [0, 14.6, -66], [8, 2.4, 8]); b.add('gold', onion(), C.gold, [0, 16.8, -66], [7.2, 6.6, 7.2]); kalash(b, 0, 28.8, -66, 2.6); flag(b, 0, 32.6, -66, 4.5); for (let i = 0; i < 12; i++) b.add('paint', archG(), '#5a2d18', [Math.sin(i * .5236) * 7.95, 15.1, -66 + Math.cos(i * .5236) * 7.95], [1.2, 1.7, .1], [0, i * .5236, 0]);
   for (const x of [-13, 13]) chhatri(b, x, 14.7, -61, 1.7, C.pale, C.saf); for (let i = 0; i < 6; i++) mala(b, [-13.6 + i * 4.53, 7.8, -54.8], [-13.6 + (i + 1) * 4.53, 7.8, -54.8], 16, .9);
   b.add('carve', archG(), C.gold, [0, 1.6, -59.98], [9.6, 7.9, .16]); b.add('paint', archG(), '#1c0c06', [0, 1.6, -59.95], [8, 7, .2]);
+  b = nb;
   const kiwad = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * 4, 1.62, -59.55); g.add(part(q => { q.add('paint', box(), '#7a3a18', [-s * 1.98, 0, 0], [3.95, 5.9, .22]); for (const y of [.5, 2.2, 3.9, 5.4]) q.add('gold', box(), C.gold, [-s * 1.98, y, .12], [3.8, .14, .06]); for (let i = 0; i < 12; i++) q.add('gold', ball(8, 6), C.gold, [-s * (.7 + (i % 3) * 1.25), 1.3 + Math.floor(i / 3) * 1.25, .13], [.2, .2, .1]); q.add('gold', ring(.18, 14), C.gold, [-s * 3.5, 2.7, .22], .26, [1.57, 0, 0]); })); city.add(g); return g; });
   W.kiwad = kiwad; W.khula = 0; W.gateWall = [-4.5, -60.6, 4.5, -59, 8]; walls.push(W.gateWall); tick.push((t, dt) => { if (W.khula > 0 && W.khula < 1) { W.khula = Math.min(1, W.khula + dt * .4); kiwad.forEach((g, i) => g.rotation.y = (i ? 1 : -1) * smooth(W.khula) * -1.75); } });
   for (const s of [-1, 1]) { deep(b, s * 5.4, 1.62, -57.8, 1.5); W.flames.push([s * 5.4, 3.3, -57.8, .5]); jhaad(b, s * 17, -47, 1.3); jhaad(b, s * 19, -46, 1.1); }
@@ -211,7 +216,7 @@ export const makeWorld = (scene, hi, yagya) => {
   for (const [x, z, s, c] of [[-46, -90, 1.5, C.sand], [-20, -108, 1.9, C.rose], [24, -112, 2.1, C.sand], [52, -92, 1.6, C.ochre], [84, -60, 1.7, C.sand], [88, -8, 1.5, C.rose], [86, 46, 1.6, C.sand], [-62, -72, 1.1, C.ochre]]) mandir(b, x, z, s, c, false);
   for (let i = 0; i < 26; i++) { const x = rnd(68, 110), z = rnd(-90, 70); b.add('stone', box(), pick(cols), [x, 0, z], [rnd(6, 10), rnd(4, 9), rnd(6, 10)]); }
   for (let i = 0; i < 22; i++) { const x = rnd(-50, 66), z = rnd(-125, -86); b.add('stone', box(), pick(cols), [x, 0, z], [rnd(6, 10), rnd(4, 9), rnd(6, 10)]); }
-  b.into(city);
+  b.into(city); const purana = { dwar: PD.into(new T.Group()), mahal: PM.into(new T.Group()) }; city.add(purana.dwar, purana.mahal);
   const far = new Build(1e6); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28, r = 330 + rnd(60); far.add('leaf', rock(2), pick(['#8fa56a', '#9aad78', '#7f9a68', '#a8b488']), [Math.cos(a) * r, -18, Math.sin(a) * r], [rnd(60, 95), rnd(28, 66), rnd(60, 95)], [0, rnd(6), 0], 0); }
   far.add('grass', plane(), '#a0b45c', [169, -.12, 300], [420, 400, 1], [-1.5708, 0, 0]); far.into(city, { cast: false, receive: false });
   const near = new Build(1e6); near.add('grass', plane(), '#98a860', [-330, WATER + .35, 200], [380, 420, 1], [-1.5708, 0, 0]); near.add('grass', plane(), '#a9b768', [190, -.12, 110], [300, 460, 1], [-1.5708, 0, 0]); for (let i = 0; i < 40; i++) tree(near, rnd(-190, -152), rnd(-160, 180), rnd(1.6, 2.8), i % 3 === 0 ? 1 : 0); near.into(city, { cast: false, receive: false });
@@ -236,11 +241,12 @@ export const makeWorld = (scene, hi, yagya) => {
 
   // झंडे
   const fg = new T.PlaneGeometry(1.5, .85, 8, 1).translate(.75, 0, 0), fp = fg.attributes.position; for (let i = 0; i < fp.count; i++) { const u = fp.getX(i) / 1.5; fp.setY(i, fp.getY(i) * (1 - u * .72)); }
-  const fu = { value: 0 }; ['#f47b0b', '#c3281c'].forEach(col => {
-    const l = flags.filter(f => f[2] === col), m = new T.MeshLambertMaterial({ color: col, side: T.DoubleSide, emissive: col, emissiveIntensity: .18 });
+  const fu = { value: 0 }; const jhande = (fl, par) => ['#f47b0b', '#c3281c'].forEach(col => {
+    const l = fl.filter(f => f[2] === col); if (!l.length) return; const m = new T.MeshLambertMaterial({ color: col, side: T.DoubleSide, emissive: col, emissiveIntensity: .18 });
     m.onBeforeCompile = s => { s.uniforms.ut = fu; s.vertexShader = 'uniform float ut;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*.7+instanceMatrix[3].z;transformed.z+=sin(transformed.x*4.2-ut*6.+ph)*.16*transformed.x;transformed.y+=sin(ut*3.+ph)*.05*transformed.x;'); };
-    const I = new T.InstancedMesh(fg, m, l.length), o = new T.Object3D(); l.forEach((f, i) => { o.position.copy(f[0]).add(new T.Vector3(0, -.35, 0)); o.rotation.y = .5; o.scale.setScalar(Math.max(.8, f[1] * .62)); o.updateMatrix(); I.setMatrixAt(i, o.matrix); }); I.frustumCulled = false; city.add(I);
-  }); tick.push(t => { fu.value = t; });
+    const I = new T.InstancedMesh(fg, m, l.length), o = new T.Object3D(); l.forEach((f, i) => { o.position.copy(f[0]).add(new T.Vector3(0, -.35, 0)); o.rotation.y = .5; o.scale.setScalar(Math.max(.8, f[1] * .62)); o.updateMatrix(); I.setMatrixAt(i, o.matrix); }); I.frustumCulled = false; par.add(I);
+  }); for (const k of [0, 'dwar', 'mahal']) jhande(flags.filter(f => f[3] === k), k ? purana[k] : city);
+  tick.push(t => { fu.value = t; });
 
   // पक्षी
   const birds = [...Array(hi ? 14 : 8)].map((_, i) => { const g = new T.Group(), m = new T.MeshBasicMaterial({ color: '#5a3a2a', side: T.DoubleSide }), wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.25, 0, 0, .3, .95, .1, -.12], 3)); const a = new T.Mesh(wg, m), z = new T.Mesh(wg, m); z.scale.x = -1; g.add(a, z); city.add(g); return [g, a, z, i]; });
@@ -308,6 +314,14 @@ export const makeWorld = (scene, hi, yagya) => {
   L.rishi = add({ skin: '#b8743f', dhoti: C.saf, sash: C.saf, white: 1, beard: 1.5, long: 1, bun: 1, old: 1, tilak: '#ffcf3a', seat: 1, pose: 'lap' }, HALL + 4.9, -13.2, -1.1, { hall: 1, y: .5 }); add({ skin: '#c98a5a', dhoti: '#e8a040', sash: '#e8a040', beard: 1.1, hair: '#2a1a10', long: 1, bun: 1, tilak: '#ffcf3a', seat: 1, pose: 'lap' }, HALL + 4.9, -9.8, -1.3, { hall: 1, y: .5 });
   for (const [x, z] of [[-6.4, 18], [6.4, 18], [-6.6, -15.4], [6.6, -15.4]]) add(sain, HALL + x, z, z > 0 ? Math.PI : 0, { hall: 1 });
   add({ skin: '#d9a878', fem: 1, dhoti: '#c3281c', border: C.gold, blouse: '#f4a52a', bun: 1, pose: 'reach' }, HALL - 1.9, -19.7, .6, { hall: 1, y: 1.05 });
+
+  // Blender वाला महल और द्वार
+  W.imarat = (async () => { for (const [k, mz] of [['dwar', [[-4.3, 7.9, -57.75, 0], [-4.3, 7.9, -62.25, 0]]], ['mahal', []]]) {
+    const n = await imaratLoad(k); if (!n) continue; jhande(n.flags.map(([x, y, z, q]) => [new T.Vector3(x, y - .05, z), q, C.saf]), n.g);
+    const ph = new Build(1e6); if (k === 'dwar') for (const z of [-1.95, 1.95]) for (let i = 0; i < 4; i++) mala(ph, [-4.4 + i * 2.2, 10.2, 60 + z * 1.12], [-2.2 + i * 2.2, 10.2, 60 + z * 1.12], 14, .6);
+    else for (let i = 0; i < 6; i++) { mala(ph, [-13.6 + i * 4.53, 11.7, -54.6], [-13.6 + (i + 1) * 4.53, 11.7, -54.6], 16, .9); for (let j = 0; j < 7; j++) ph.add('paint', ball(6, 4), j % 2 ? '#ff8a1c' : '#ffcf3a', [-13.6 + i * 4.53, 11.6 - j * .27, -54.6], .14, 0, 0); }
+    ph.into(n.g); n.g.updateMatrixWorld(true); city.add(n.g); city.remove(purana[k]); purana[k].traverse(o => o.geometry?.dispose()); W[k] = n.g;
+  } W.mahal ??= null; })();
 
   W.spots = { bell: [-39.5, 32.5], diye: [[-42.8, 21], [-42.8, 23.4], [-42.8, 25.8]], pankh: [[-14.4, 62.6, 0], [15.9, 55.6, 0], [-37, 47.6, 0], [47.5, 20.5, 0], [-18.6, -48.6, 0]] };
   return W;
