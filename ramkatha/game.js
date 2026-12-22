@@ -1,6 +1,7 @@
 // राम कथा, लेवल 1: चलना, बातचीत, मिशन, सवाल और scene
 import { T, M, makeMaterials, part, box, cyl, ball, ring, lathe, smooth, clamp } from './kit.js';
 import { person, animate } from './people.js';
+import { yatri, yatriLoad, yatriHai } from './yatri.js';
 import { makeWorld, walls, ground, WATER, HALL, SUN, SHOPS } from './ayodhya.js';
 import { BOL } from './bol.js';
 import { BOL2 } from './bol2.js';
@@ -70,8 +71,8 @@ if (LV === 2) {
 }
 
 // ---------- खिलाड़ी ----------
-const looks = [{ skin: '#c98a5a', dhoti: '#fff3d8', border: '#c3281c', kurta: '#2f7a8c', sash: '#f47b0b', turban: '#f08a24', bag: 1, tilak: '#c3141c', shoe: '#6b3a1c' }, { skin: '#d09a68', fem: 1, dhoti: '#f08a24', border: '#f0b23a', blouse: '#c3281c', odh: '#ffd23c', bag: 1 }];
-let me; const makeMe = () => { const o = me; me = person(looks[SV.girl ? 1 : 0]); me.scale.setScalar(.95); scene.add(me); if (o) { me.position.copy(o.position); me.rotation.copy(o.rotation); scene.remove(o); } else { me.position.set(0, 0, 80); me.rotation.y = Math.PI; } }; makeMe();
+const looks = [{ skin: '#a86c46', dhoti: '#eddfc4', border: '#d8c39a', kurta: '#efe2c8', turban: '#f1e6cf', bag: 1, beard: .5, mooch: 1, shoe: '#6b3a1c' }, { skin: '#d09a68', fem: 1, dhoti: '#f08a24', border: '#f0b23a', blouse: '#c3281c', odh: '#ffd23c', bag: 1 }];
+let me; const makeMe = () => { const o = me; me = !SV.girl && yatriHai() ? yatri() : person(looks[SV.girl ? 1 : 0]); me.scale.setScalar(.95); scene.add(me); if (o) { me.position.copy(o.position); me.rotation.copy(o.rotation); me.visible = o.visible; me.pose = o.pose; me.air = o.air; scene.remove(o); } else { me.position.set(0, 0, 80); me.rotation.y = Math.PI; } }; makeMe(); yatriLoad().then(ok => { if (ok && !SV.girl) makeMe(); });
 const blob = new T.Mesh(new T.CircleGeometry(.42, 16).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#2a1206', transparent: true, opacity: .3, depthWrite: false })); scene.add(blob);
 let vy = 0, spd = 0, yaw = 0, pit = .26, dist = 5.4, lastDrag = -9, clock = 0, mode = 'menu', jx = 0, jy = 0; const keys = {};
 const hallIn = () => me.position.x > 300 && me.position.x < 600, vanIn = () => me.position.x > 600;
@@ -201,7 +202,7 @@ const tick = dt => {
   if (mode === 'play' && mag > .12 && me.pose === '' && !lock) { const an = Math.atan2(X, Y), dir = yaw + Math.PI - an; v = mag > .82 ? 6.6 : mag * 4.4; me.rotation.y += wrap(dir - me.rotation.y) * Math.min(1, dt * 11); if (clock - lastDrag > .9) { const e = wrap(me.rotation.y + Math.PI - yaw); if (Math.abs(e) < 2.5) yaw += e * dt * 1.25 * Math.min(1, Math.abs(an) * 1.5 + .15); } }
   spd += (v - spd) * Math.min(1, dt * 9); if (spd > .05) { const r = push(p.x + Math.sin(me.rotation.y) * spd * dt, p.z + Math.cos(me.rotation.y) * spd * dt, .4); p.x = r[0]; p.z = r[1]; stepT += dt * spd; if (stepT > 2.1 && !me.air) { stepT = 0; tone(90 + Math.random() * 30, .05, .03); } }
   const gy = ground(p.x, p.z); if (me.air) { vy -= 15 * dt; p.y += vy * dt; if (p.y <= gy) { p.y = gy; me.air = 0; } } else p.y += (gy - p.y) * Math.min(1, dt * 14);
-  animate(me, clock, dt, spd); blob.position.set(p.x, gy + .03, p.z); blob.visible = me.visible;
+  me.chalo ? me.chalo(me, dt, spd) : animate(me, clock, dt, spd); blob.position.set(p.x, gy + .03, p.z); blob.visible = me.visible;
   // दुनिया
   W.tick.forEach(f => f(clock, dt, p)); for (const o of W.people) { const P = o.parent; if (P === W.hall || (W.van && P === W.van) ? !P.visible : !W.city.visible) continue; const far = Math.hypot(o.position.x - cam.position.x, o.position.z - cam.position.z); if (P === W.city || (W.van && (P === W.van || P === W.mandap))) o.visible = !o.off && far < (lite ? 55 : 95); if (o.visible && (far < 45 || !o.v)) animate(o, clock, dt, o.sp || 0); }
   for (const f of flames) { const s = f.s * (1 + Math.sin(clock * 11 + f.p) * .1 + Math.sin(clock * 17 + f.p * 2) * .06); f.scale.set(s * .8, s * 1.25, 1); }
