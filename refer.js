@@ -7,7 +7,8 @@ const myC=()=>{if(!okC(S.rc)){let b='';for(let i=0;i<5;i++)b+=AB[Math.random()*3
 const thanks=()=>S.rf?myC()+rh(S.rf+myC(),5):'';
 const bonus=(w,t)=>{touch();pts(RP,w);newBadge();save();SND.win();burst('+'+N(RP)+' राम नाम',44);later2(()=>box(`<div class="pic">${ART.sym('kalash')}</div><h2>${N(RP)} point मिले!</h2><p>${t}</p><button class="go w" data-a="${S.rf&&w.startsWith('Refer')?'rthx':'shut'}">ठीक है</button>`))},later2=f=>setTimeout(f,1700);
 // दोस्त का code या धन्यवाद code, दोनों एक ही जगह
-const useCode=raw=>{const c=cln(raw);if(c.length===14&&okC(c.slice(0,9))){const f=c.slice(0,9);if(f===myC()||rh(myC()+f,5)!==c.slice(9))return 'ये धन्यवाद code आपके लिए नहीं है।';if(S.rd[f])return 'इस दोस्त के point आपको मिल चुके हैं।';S.rd[f]=1;bonus('दोस्त जुड़ा','आपके बुलाने पर एक नया भक्त जुड़ा।');return ''}
+const bhara=()=>{roll();return S.day.p+RP>CAP};
+const useCode=raw=>{const c=cln(raw);if(okC(c.slice(0,9))&&bhara())return 'आज के '+N(CAP)+' point पूरे होने वाले हैं। ये code कल लगाना, तब पूरे point मिलेंगे।';if(c.length===14&&okC(c.slice(0,9))){const f=c.slice(0,9);if(f===myC()||rh(myC()+f,5)!==c.slice(9))return 'ये धन्यवाद code आपके लिए नहीं है।';if(S.rd[f])return 'इस दोस्त के point आपको मिल चुके हैं।';S.rd[f]=1;bonus('दोस्त जुड़ा','आपके बुलाने पर एक नया भक्त जुड़ा।');return ''}
 if(!okC(c))return 'Code सही नहीं है, फिर से देखो।';if(c===myC())return 'ये आपका अपना code है। इसे दोस्त को भेजो।';if(S.rf)return 'Refer code एक ही बार लगता है, आप लगा चुके हो।';if(S.rd[c])return 'इस दोस्त को आपने ही बुलाया था।';S.rf=c;bonus('Refer code लगाया','दोस्त के refer code से आपको '+N(RP)+' point मिले।');return ''};
 const inv=()=>`जय श्री राम! मेरे साथ "श्री राम" app पर राम नाम जाप करो और रामायण के 20 games खेलो।\n\nमेरा refer code ${myC()} लगाओ, आपको ${N(RP)} point मिलेंगे।\n\n${SITE}?ref=${myC()}`,thx=()=>`जय श्री राम! मैं आपके बुलाने पर "श्री राम" app से जुड़ गया। ये link खोलो, आपको ${N(RP)} point मिलेंगे:\n\n${SITE}?dhan=${thanks()}\n\nया app में ये code डालो: ${thanks()}`;
 const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
@@ -21,4 +22,4 @@ act.rthx=()=>{if(!S.rf)return shut();if(cloud)return shut();box(`<div class="pic
 const pend=()=>{try{return localStorage.getItem(RK)||''}catch{return ''}},unpend=()=>{try{localStorage.removeItem(RK)}catch{}};
 const applyPend=()=>{const c=pend();if(!c||!S.name)return;unpend();const e=useCode(c);if(e)toast(e);else draw()};
 // Claude वाली app: board में किस-किसने मेरा code लगाया
-const refAuto=()=>{if(!cloud||!S.name||!okC(S.rc))return;let n=0;for(const b of board)if(b.id!==uid&&b.rf===S.rc&&okC(b.rc)&&b.rc!==S.rc&&!S.rd[b.rc]){S.rd[b.rc]=1;n++;touch();pts(RP,'दोस्त जुड़ा')}if(n){save();setTimeout(()=>toast(`${n} दोस्त आपके code से जुड़े: +${N(n*RP)} point`),600);if($('#game').hidden)draw()}};
+const refAuto=()=>{if(!cloud||!S.name||!okC(S.rc))return;let n=0;for(const b of board)if(b.id!==uid&&b.rf===S.rc&&okC(b.rc)&&b.rc!==S.rc&&!S.rd[b.rc]&&!bhara()){S.rd[b.rc]=1;n++;touch();pts(RP,'दोस्त जुड़ा')}if(n){save();setTimeout(()=>toast(`${n} दोस्त आपके code से जुड़े: +${N(n*RP)} point`),600);if($('#game').hidden)draw()}};

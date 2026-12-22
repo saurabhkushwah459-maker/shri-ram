@@ -1,14 +1,14 @@
 // दसों games
 let gnow='',CL=[];const onStop=f=>CL.push(f),stopG=()=>{CL.forEach(f=>{try{f()}catch{}});CL=[]};
 const every=(ms,f)=>{const t=setInterval(f,ms);onStop(()=>clearInterval(t));return t},later=(ms,f)=>{const t=setTimeout(f,ms);onStop(()=>clearTimeout(t));return t};
-const play=id=>{const[k,x]=id.split(':');stopG();gnow=id;$('#game').hidden=false;document.body.style.overflow='hidden';AC();GAMES[k](x);$('#game').scrollTop=0};
+const play=id=>{if(smRok()){if(!$('#game').hidden)act.quit();return}const[k,x]=id.split(':');stopG();gnow=id;$('#game').hidden=false;document.body.style.overflow='hidden';AC();GAMES[k](x);$('#game').scrollTop=0};
 act.quit=()=>{stopG();gnow='';$('#game').hidden=true;$('#game').innerHTML='';document.body.style.overflow='';draw()};
 act.gback=()=>play(gnow.split(':')[0]);
 const frame=(t,h,back='quit')=>{$('#game').innerHTML=`<header class="gh"><button class="bk" data-a="${back}" aria-label="वापस">‹</button><h1>${t}</h1><span class="chip" id="gp">${N(S.p)}</span></header><div class="gb" id="gb">${h}</div>`};
 const upd=()=>{const e=$('#gp');if(e)e.textContent=N(S.p)};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const mmss=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60));
-const endBox=(h,p,pt,again,img)=>later(img?1600:900,()=>box(`${img?`<img class="jeet" src="${img}" alt="">`:`<div class="pic">${ART.sym('kamal')}</div>`}<h2>${h}</h2><p>${p}</p>${pt?`<p class="y" style="font-size:30px;color:#b3261a">+${N(pt)} राम नाम</p>`:'<p class="dim">इस game के आज के point पूरे हो चुके हैं। खेलते रहो, कल फिर मिलेंगे।</p>'}<div class="btns"><button class="alt" data-a="shutquit">Home</button><button class="go" data-a="again">${again||'फिर से खेलो'}</button></div>`));
+const endBox=(h,p,pt,again,img)=>later(img?1600:900,()=>box(`${img?`<img class="jeet" src="${img}" alt="">`:`<div class="pic">${ART.sym('kamal')}</div>`}<h2>${h}</h2><p>${p}</p>${pt?`<p class="y" style="font-size:30px;color:#b3261a">+${N(pt)} राम नाम</p>`:`<p class="dim">${S.day.p>=CAP?'आज के '+N(CAP)+' point पूरे हो चुके हैं।':'इस game के आज के point पूरे हो चुके हैं।'} खेलते रहो, कल फिर मिलेंगे।</p>`}<div class="btns"><button class="alt" data-a="shutquit">Home</button><button class="go" data-a="again">${again||'फिर से खेलो'}</button></div>`));
 act.shutquit=()=>{shut();act.quit()};let againF=null;act.again=()=>{shut();againF?againF():play(gnow)};
 const GAMES={
 // ---------- 1. माला ----------
