@@ -1,7 +1,7 @@
 // राम कथा, लेवल 1: चलना, बातचीत, मिशन, सवाल और scene
 import { T, M, makeMaterials, part, box, cyl, ball, ring, lathe, smooth, clamp } from './kit.js';
 import { person, animate } from './people.js';
-import { murti, murtiLoad, murtiHai, pehno } from './murti.js';
+import { murti, murtiLoad, murtiHai, pehno, aankhY } from './murti.js';
 import { makeWorld, walls, ground, WATER, HALL, SUN, SHOPS } from './ayodhya.js';
 import { BOL } from './bol.js';
 import { BOL2 } from './bol2.js';
@@ -72,13 +72,17 @@ if (LV === 2) {
 
 // ---------- खिलाड़ी ----------
 const looks = [{ skin: '#a86c46', dhoti: '#eddfc4', border: '#d8c39a', kurta: '#efe2c8', turban: '#f1e6cf', bag: 1, beard: .5, mooch: 1, shoe: '#6b3a1c' }, { skin: '#d09a68', fem: 1, dhoti: '#f08a24', border: '#f0b23a', blouse: '#c3281c', odh: '#ffd23c', bag: 1 }];
-let me; const makeMe = () => { const o = me; me = !SV.girl && murtiHai('yatri2') ? murti('yatri2') : person(looks[SV.girl ? 1 : 0]); me.scale.setScalar(.95); scene.add(me); if (o) { me.position.copy(o.position); me.rotation.copy(o.rotation); me.visible = o.visible; me.pose = o.pose; me.air = o.air; scene.remove(o); } else { me.position.set(0, 0, 80); me.rotation.y = Math.PI; } }; makeMe(); 
+let me; const makeMe = () => { const o = me; me = !SV.girl && murtiHai('yatri3') ? murti('yatri3') : person(looks[SV.girl ? 1 : 0]); me.scale.setScalar(.95); scene.add(me); if (o) { me.position.copy(o.position); me.rotation.copy(o.rotation); me.visible = o.visible; me.pose = o.pose; me.air = o.air; scene.remove(o); } else { me.position.set(0, 0, 80); me.rotation.y = Math.PI; } }; makeMe(); 
 // फोटो से बने किरदार: एक-एक करके उतरें, और उतरते ही पुराने वाले की जगह ले लें
 (async () => {
-  if (await murtiLoad('yatri2') && !SV.girl) makeMe();
+  if (await murtiLoad('yatri3') && !SV.girl) makeMe();
   await murtiLoad('dashrath'); [W.log.dashrath, ...(W.Y ? [W.Y.raja, W.Y.rajaV, W.Y.rajaY, W.Y.rajaH] : [])].forEach(p => pehno(p, 'dashrath'));
   await murtiLoad('vashishth'); [W.log.rishi, W.Y?.vashY].forEach(p => pehno(p, 'vashishth'));
   if (W.Y) { await murtiLoad('kaushalya'); pehno(W.Y.rani[0][1], 'kaushalya'); }
+  // बाकी सब: जिसके कपड़ों में 'roop' लिखा है, वह उसी नाम का रूप पहनता है। पास के मिशन वाले पहले
+  const kram = LV === 2 ? ['sumantra', 'rishyashring', 'shishya', 'divya', 'sumitra', 'kaikeyi', 'rishi1', 'rishi2', 'rishi3', 'sainik', 'phoolwali', 'kapdewala'] : ['grihastha', 'mataji', 'bachcha', 'kisan', 'grihini', 'nagar2', 'karigar', 'sainik', 'sadhu', 'phoolwali', 'kumhar', 'phalwala', 'kapdewala', 'sunar', 'sumantra', 'rishi1', 'rishi2'], sab = [...new Set(W.people.map(p => p.o?.roop).filter(Boolean))];
+  for (const n of [...kram.filter(k => sab.includes(k)), ...sab.filter(k => !kram.includes(k))]) { await murtiLoad(n); W.people.filter(p => p.o?.roop === n).forEach(p => pehno(p, n)); await wait(60); }
+  W.sajSab = 1;
 })();
 const blob = new T.Mesh(new T.CircleGeometry(.42, 16).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#2a1206', transparent: true, opacity: .3, depthWrite: false })); scene.add(blob);
 let vy = 0, spd = 0, yaw = 0, pit = .26, dist = 5.4, lastDrag = -9, clock = 0, mode = 'menu', jx = 0, jy = 0; const keys = {};
@@ -151,7 +155,7 @@ let dRes = null, cc = null, npcNow = null; const camTo = (x, y, z, a, b, c, cut)
 const say = (o, name, text, opts) => new Promise(res => {
   mode = 'talk'; jx = jy = 0; $('hud').hidden = true; if (o || !opts) noSub();
   if (o && o !== W.palna) { npcNow = o; me.visible = false; if (!o.sit) face(o, me); if (Math.hypot(o.position.x - me.position.x, o.position.z - me.position.z) > .1) face(me, o); if (o.pose !== 'lap' && o.pose !== 'spear') { o.was ??= o.pose; o.pose = 'talk'; }
-    const s = o.scale.y, hy = o.position.y + (1.64 - (o.sit || 0)) * s, dx = me.position.x - o.position.x, dz = me.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, r = o.sit ? o.rotation.y : Math.atan2(dx, dz); const dk = [L.phool, L.kumhar, L.phal, L.kapda, L.sunar].includes(o), q = dk ? o.home : r + (o === L.mantri ? .5 : .38), D = dk ? 1.75 : 1.95 * s + .55; if (dk) o.rotation.y = o.home; camTo(o.position.x + Math.sin(q) * D, hy + (dk ? .24 : .06), o.position.z + Math.cos(q) * D, o.position.x, hy - .42 * s - .04, o.position.z); }
+    const s = o.scale.y, hy = o.position.y + aankhY(o) * s, dx = me.position.x - o.position.x, dz = me.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, r = o.sit ? o.rotation.y : Math.atan2(dx, dz); const dk = [L.phool, L.kumhar, L.phal, L.kapda, L.sunar].includes(o), q = dk ? o.home : r + (o === L.mantri ? .5 : .38), D = dk ? 1.75 : 1.95 * s + .55; if (dk) o.rotation.y = o.home; camTo(o.position.x + Math.sin(q) * D, hy + (dk ? .24 : .06), o.position.z + Math.cos(q) * D, o.position.x, hy - .42 * s - .04, o.position.z); }
   else if (o) camTo(HALL + 3.4, 2.6, -14.6, HALL + 4.3, 1.5, -18.4);
   $('dl').hidden = false; $('dn').textContent = name; $('op').innerHTML = ''; $('dx').hidden = true; const vb = BOL[text] || BOL[name + ': ' + text], who = npcNow, still = () => { if (who?.pose === 'talk') who.pose = who.was || ''; }; let bolta = !!vb && !!SV.snd;
   let i = 0, fin = false; const T1 = [...text], t0 = performance.now(), cps = bolta ? T1.length / (vb[1] * .9) : 58, end = () => { if (fin) return; fin = true; clearInterval(tm); $('dt').textContent = text; if (!bolta) still(); if (opts) opts.forEach((t, k) => { const b = document.createElement('button'); b.textContent = t; b.onclick = async e => { e.stopPropagation(); if (dRes?.hold) { close(k, b); return; } if (b.parentNode.dataset.b) return; if (JAWAB[t] && SV.snd) { const op = b.parentNode; op.dataset.b = 1; still(); b.classList.add('ok'); await jawab(t); delete op.dataset.b; } close(k, b); }; $('op').append(b); }); else $('dx').hidden = false; };
@@ -211,7 +215,7 @@ const tick = dt => {
   const gy = ground(p.x, p.z); if (me.air) { vy -= 15 * dt; p.y += vy * dt; if (p.y <= gy) { p.y = gy; me.air = 0; } } else p.y += (gy - p.y) * Math.min(1, dt * 14);
   me.chalo ? me.chalo(me, dt, spd) : animate(me, clock, dt, spd); blob.position.set(p.x, gy + .03, p.z); blob.visible = me.visible;
   // दुनिया
-  W.tick.forEach(f => f(clock, dt, p)); for (const o of W.people) { const P = o.parent; if (P === W.hall || (W.van && P === W.van) ? !P.visible : !W.city.visible) continue; const far = Math.hypot(o.position.x - cam.position.x, o.position.z - cam.position.z); if (P === W.city || (W.van && (P === W.van || P === W.mandap))) o.visible = !o.off && far < (lite ? 55 : 95); if (o.visible && (far < 45 || !o.v)) animate(o, clock, dt, o.sp || 0); }
+  W.tick.forEach(f => f(clock, dt, p)); for (const o of W.people) { const P = o.parent; if (P === W.hall || (W.van && P === W.van) ? !P.visible : !W.city.visible) continue; const far = Math.hypot(o.position.x - cam.position.x, o.position.z - cam.position.z); if (P === W.city || (W.van && (P === W.van || P === W.mandap))) o.visible = !o.off && far < (lite ? 55 : 95); if (o.visible && o.naya?.door) o.naya.door(far > (lite ? 7 : 13)); if (o.visible && (far < 45 || !o.v)) animate(o, clock, dt, o.sp || 0); }
   for (const f of flames) { const s = f.s * (1 + Math.sin(clock * 11 + f.p) * .1 + Math.sin(clock * 17 + f.p * 2) * .06); f.scale.set(s * .8, s * 1.25, 1); }
   for (const b of boats) { b.t += dt; const k = smooth((b.t - .8) / 3.2), x = b.x0 - k * 9.5 - Math.max(0, b.t - 4) * .35; b.g.position.set(x, x < -51 ? WATER + .06 + Math.sin(clock * 1.6 + b.z0) * .04 : Math.max(WATER + .06, ground(x, b.z0) + .05 + Math.sin(k * 3.14) * .3), b.z0 + Math.max(0, b.t - 3) * .3); }
   feathers.forEach((g, i) => { if (!g.visible) return; g.rotation.y = clock * 1.6 + i; g.position.y = 1.15 + Math.sin(clock * 2 + i) * .12; if (mode === 'play' && Math.hypot(g.position.x - p.x, g.position.z - p.z) < 1.5) { g.visible = false; pankh++; $('pn').textContent = pankh + '/5'; good(); toast('मोर पंख मिला!'); } });

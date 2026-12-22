@@ -78,10 +78,10 @@ export const makeYagya = (scene, W, flame, hi) => {
   const jh = (x, z, h, ry = 0) => { const f = part(q => q.add('cloth', lathe([[0, 0], [.01, 1]], 3), C.saf, [0, 0, 0], .001)), g = new T.Mesh(new T.PlaneGeometry(1.5, .9, 7, 1).translate(.75, 0, 0), new T.MeshLambertMaterial({ color: C.saf, side: T.DoubleSide, emissive: C.saf, emissiveIntensity: .35 })), P = g.geometry.attributes.position, o = P.array.slice(); for (let i = 0; i < P.count; i++) o[i * 3 + 1] *= 1 - o[i * 3] / 1.5 * .75; g.position.set(x, h - .55, z); g.rotation.y = ry; van.add(g); tick.push(t => { if (!van.visible) return; for (let i = 0; i < P.count; i++) { const u = o[i * 3]; P.setY(i, o[i * 3 + 1] + Math.sin(t * 3 + x) * .05 * u); P.setZ(i, Math.sin(u * 4 - t * 6) * .14 * u); } P.needsUpdate = true; }); };
   DHVAJ.forEach(([x, z]) => jh(VAN + x + 1.9, z, 4.4, .3)); for (const s of [-1, 1]) jh(VAN + s * 2.6, -26.2, 4.2, s > 0 ? .2 : Math.PI - .2);
   for (const s of [-1, 1]) flame(VAN + s * 1.7, 1.3, -36.4, .34, van); flame(VAN + 4.6, .75, -31.6, .75, van);
-  const rs = { skin: '#b8743f', dhoti: C.saf, sash: C.saf, long: 1, bun: 1, tilak: '#ffcf3a', seat: 1, pose: 'lap' }, MUNI = { ...rs, skin: '#c98a5a', dhoti: '#f08a24', sash: '#e8651a', beard: 1, hair: '#2a1a10' };
+  const rs = { skin: '#b8743f', dhoti: C.saf, sash: C.saf, long: 1, bun: 1, tilak: '#ffcf3a', seat: 1, pose: 'lap' }, MUNI = { ...rs, roop: 'rishyashring', skin: '#c98a5a', dhoti: '#f08a24', sash: '#e8651a', beard: 1, hair: '#2a1a10' };
   Y.muni = add(MUNI, VAN, -36.8, 0, van, .55, 1.1);
-  Y.shishya = add({ skin: '#c98a5a', dhoti: '#fff3d8', border: C.saf, sash: C.saf, bun: 1, tilak: '#ffcf3a' }, VAN - 2.8, -24.4, .3, van);
-  add({ ...rs, white: 1, beard: 1.3, old: 1 }, VAN + 4.4, -33.5, .1, van, .02); add({ ...rs, dhoti: '#e8a040', sash: '#e8a040', beard: .9, hair: '#2a1a10' }, VAN + 6.4, -31.4, -1.5, van, .02); add({ skin: '#d09a68', dhoti: '#f4ead2', sash: C.saf, bun: 1, pose: 'reach' }, VAN - 6.4, -31.6, 2.3, van);
+  Y.shishya = add({ roop: 'shishya', skin: '#c98a5a', dhoti: '#fff3d8', border: C.saf, sash: C.saf, bun: 1, tilak: '#ffcf3a' }, VAN - 2.8, -24.4, .3, van);
+  add({ ...rs, roop: 'rishi3', white: 1, beard: 1.3, old: 1 }, VAN + 4.4, -33.5, .1, van, .02); add({ ...rs, dhoti: '#e8a040', sash: '#e8a040', beard: .9, hair: '#2a1a10', roop: 'rishi1' }, VAN + 6.4, -31.4, -1.5, van, .02); add({ roop: 'shishya', skin: '#d09a68', dhoti: '#f4ead2', sash: C.saf, bun: 1, pose: 'reach' }, VAN - 6.4, -31.6, 2.3, van);
   const RAJA = { skin: '#c98a5a', dhoti: '#f4c23a', border: C.red, sash: C.red, crown: 1, beard: .75, hair: '#3a2a20', mooch: 1, tilak: '#c3141c', gem: 1, shoe: C.gold };
   Y.rajaV = add(RAJA, VAN + 1.5, -33.9, Math.PI + .3, van, 0, 1.06);
   // हिरन
@@ -116,9 +116,9 @@ export const makeYagya = (scene, W, flame, hi) => {
   // यज्ञ में बैठे लोग
   const G = Y.log = []; const y = (...a) => { const p = add(...a); G.push(p); return p; };
   Y.muniY = y(MUNI, KX, KZ - 2.75, 0, ms, .1, 1.05); Y.rajaY = y({ ...RAJA, seat: 1, pose: 'namaste' }, KX - 2.45, KZ + .1, 1.57, ms, .1, 1.06);
-  y({ ...rs, white: 1, beard: 1.4, old: 1 }, KX - 2.3, KZ - 2.4, .75, ms, .1); y({ ...rs, dhoti: '#e8a040', sash: '#e8a040', beard: .8, hair: '#2a1a10' }, KX + 2.75, KZ - 2.35, -.8, ms, .1);
+  y({ ...rs, roop: 'rishi3', white: 1, beard: 1.4, old: 1 }, KX - 2.3, KZ - 2.4, .75, ms, .1); y({ ...rs, dhoti: '#e8a040', sash: '#e8a040', beard: .8, hair: '#2a1a10', roop: 'rishi2' }, KX + 2.75, KZ - 2.35, -.8, ms, .1);
   const V = Y.vashY = y({ skin: '#b8743f', dhoti: C.saf, sash: C.saf, white: 1, beard: 1.5, long: 1, bun: 1, old: 1, tilak: '#ffcf3a', seat: 1, pose: 'namaste' }, KX + 2.9, KZ - .5, -1.4, ms, .1); void V;
-  const praja = [{ skin: '#d09a68', fem: 1, dhoti: '#c3281c', border: C.gold, blouse: '#2f8a5a', odh: '#f4a52a' }, { skin: '#b8743f', dhoti: '#fff3d8', border: C.red, sash: C.saf, turban: C.saf, mooch: 1 }, { skin: '#c98a5a', dhoti: '#ffd23c', border: C.red, sash: C.red, child: 1 }, { skin: '#c98a5a', fem: 1, dhoti: '#1f6a9a', border: C.gold, blouse: C.saf, odh: '#6fb0d8' }, { skin: '#a5673a', dhoti: '#f4ead2', turban: '#e8d9b0', white: 1, mooch: 1 }];
+  const praja = [{ roop: 'mataji', skin: '#d09a68', fem: 1, dhoti: '#c3281c', border: C.gold, blouse: '#2f8a5a', odh: '#f4a52a' }, { roop: 'grihastha', skin: '#b8743f', dhoti: '#fff3d8', border: C.red, sash: C.saf, turban: C.saf, mooch: 1 }, { roop: 'bachcha', skin: '#c98a5a', dhoti: '#ffd23c', border: C.red, sash: C.red, child: 1 }, { roop: 'nagar2', skin: '#c98a5a', fem: 1, dhoti: '#1f6a9a', border: C.gold, blouse: C.saf, odh: '#6fb0d8' }, { roop: 'kisan', skin: '#a5673a', dhoti: '#f4ead2', turban: '#e8d9b0', white: 1, mooch: 1 }];
   [[-5.8, -1], [-6.1, .8], [-5.7, 2.2], [5.9, 0], [6.1, 1.8], [-5.6, -2.8], [5.8, -2]].forEach(([x, z], i) => y({ ...praja[i % 5], pose: 'namaste' }, KX + x, KZ + z, Math.atan2(-x, -z), ms));
   G.forEach(p => { p.off = true; p.visible = false; });
   Y.sabha = v => G.forEach(p => { p.off = !v; p.visible = v; });
@@ -128,13 +128,13 @@ export const makeYagya = (scene, W, flame, hi) => {
   // पायस का स्वर्ण पात्र
   const patra = () => { const g = part(q => { q.add('gold', lathe([[0, 0], [.13, 0], [.1, .04], [.24, .14], [.3, .3], [.27, .31], [.2, .17], [0, .1]], 18), '#ffc83c', [0, 0, 0]); q.add('paint', ball(14, 6), '#fffaf0', [0, .24, 0], [.255, .075, .255]); q.add('paint', ball(6, 4), '#ff9a2a', [.07, .31, .05], .02); q.add('paint', ball(6, 4), '#ff9a2a', [-.06, .31, -.04], .02); }); const s = new T.Sprite(new T.SpriteMaterial({ map: gT, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 })); s.scale.setScalar(1.3); s.position.y = .25; g.add(s); return g; }; Y.patra = patra;
   // दिव्य पुरुष: अग्नि जैसा तेज, लाल वस्त्र, दोनों हाथों में स्वर्ण पात्र
-  const d = Y.divya = add({ skin: '#e0954a', dhoti: '#c3141c', border: C.gold, sash: '#e8341c', crown: 1, hair: '#3a1a0a', long: 1, tilak: '#ffe08a', gem: 1, beard: .5, mooch: 1, pose: 'patra' }, KX, KZ - .2, 0, ms, -2.6, 1.3); d.off = true;
+  const d = Y.divya = add({ roop: 'divya', skin: '#e0954a', dhoti: '#c3141c', border: C.gold, sash: '#e8341c', crown: 1, hair: '#3a1a0a', long: 1, tilak: '#ffe08a', gem: 1, beard: .5, mooch: 1, pose: 'patra' }, KX, KZ - .2, 0, ms, -2.6, 1.3); d.off = true;
   const dt0 = patra(); dt0.position.set(0, 1.1, .5); d.add(dt0); d.patra = dt0; d.traverse(o => { if (o.isMesh && o.material.emissive && o.parent !== dt0) { o.material = o.material.clone(); o.material.emissive.set('#ff8a1c'); o.material.emissiveIntensity = .12; } });
   for (const [k, r] of [[0, 1.5], [1, 1.9]]) { const s = new T.Mesh(new T.RingGeometry(.44 + k * .1, .47 + k * .12, 40), new T.MeshBasicMaterial({ color: '#ffd870', transparent: true, opacity: .8 - k * .35, side: T.DoubleSide, blending: T.AdditiveBlending, depthWrite: false })); s.position.set(0, 1.68, -.22); d.add(s); void r; }
 
   // ---------- दरबार की रानियाँ ----------
   const rani = (o, x, z) => { const p = add({ fem: 1, gem: 1, border: C.gold, ...o }, HALL + x, z, Math.PI, W.hall, 0, 1.0); const c = part(q => { q.add('gold', lathe([[.165, 0], [.175, .03], [.13, .09], [.06, .17], [0, .2]], 16), C.gold, [0, .1, -.01]); q.add('paint', ball(7, 5), '#c3141c', [0, .15, .15], [.02, .03, .015]); }); p.head.add(c); p.visible = false; p.off = true; return p; };
-  Y.rani = [['महारानी कौशल्या', rani({ skin: '#d9a878', dhoti: '#f4c23a', blouse: '#c3281c', odh: '#ffd870' }, -1.9, -7.6)], ['महारानी सुमित्रा', rani({ skin: '#c98a5a', dhoti: '#2f8a5a', blouse: '#f47b0b', odh: '#8fce9a' }, 0, -7), ], ['महारानी कैकेयी', rani({ skin: '#d9a878', dhoti: '#a81f5a', blouse: '#f4c23a', odh: '#f08ab0' }, 1.9, -7.6)]];
+  Y.rani = [['महारानी कौशल्या', rani({ skin: '#d9a878', dhoti: '#f4c23a', blouse: '#c3281c', odh: '#ffd870' }, -1.9, -7.6)], ['महारानी सुमित्रा', rani({ roop: 'sumitra', skin: '#c98a5a', dhoti: '#2f8a5a', blouse: '#f47b0b', odh: '#8fce9a' }, 0, -7), ], ['महारानी कैकेयी', rani({ roop: 'kaikeyi', skin: '#d9a878', dhoti: '#a81f5a', blouse: '#f4c23a', odh: '#f08ab0' }, 1.9, -7.6)]];
   Y.rajaH = add(RAJA, HALL, -11.2, 0, W.hall, 0, 1.08); Y.rajaH.off = true; Y.rajaH.visible = false;
   for (const r of [Y.raja, Y.rajaH]) { const p = patra(); p.position.set(0, 1.1, .46); p.visible = false; r.add(p); r.patra = p; }
   return Y;

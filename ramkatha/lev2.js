@@ -1,7 +1,7 @@
 // राम कथा, लेवल 2: पुत्रेष्टि यज्ञ के मिशन और scene
 import { smooth } from './kit.js';
 import { person } from './people.js';
-import { pehno } from './murti.js';
+import { pehno, aankhY } from './murti.js';
 import { HALL, SHOPS, walls, ground } from './ayodhya.js';
 import { VAN, DHVAJ, CHIZ, RAKHO, NAAM, KUND, SEAT } from './yagya.js';
 import { SUB } from './bol2.js';
@@ -10,7 +10,7 @@ export const level2 = K => {
   const { W, say, tick1, done, at, toast, wait, play, good, bad, tone, film, camTo, fade, talkOver, noSub, chuno, cinema, tween } = K, Y = W.Y, L = W.log, city = W.city;
   const GV = 'गुरु वशिष्ठ', RD = 'राजा दशरथ', RM = 'ऋष्यशृंग मुनि';
   // बोलने वाले के चेहरे के सामने camera
-  const mukh = (o, q = .42, D = 2.5, up = .1) => { const s = o.scale.y, r = o.rotation.y + q, hy = o.position.y + (1.64 - (o.sit || 0)) * s, x = o.position.x, z = o.position.z; return [x + Math.sin(r) * D, hy + up, z + Math.cos(r) * D, x, hy - .4 * s, z]; };
+  const mukh = (o, q = .42, D = 2.5, up = .1) => { const s = o.scale.y, r = o.rotation.y + q, hy = o.position.y + aankhY(o) * s, x = o.position.x, z = o.position.z; return [x + Math.sin(r) * D, hy + up, z + Math.cos(r) * D, x, hy - .4 * s, z]; };
   const bol = async (o, name, text, cam) => { const was = o.pose; const p = say(null, name, text); if (was !== 'patra') o.pose = 'talk'; camTo(...(cam || mukh(o))); await p; o.pose = was; };
   const raho = (o, v) => { o.off = !v; o.visible = v; };
   const chalo = (o, pts, sp = 3) => new Promise(res => { let i = 0; const f = (t, dt) => { if (i >= pts.length) { o.sp = 0; const k = W.tick.indexOf(f); if (k >= 0) W.tick.splice(k, 1); res(); return; } const [x, z] = pts[i], dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz); if (d < .12) { i++; return; } o.sp = sp; const s = Math.min(d, sp * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; o.position.y += (ground(o.position.x, o.position.z) - o.position.y) * Math.min(1, dt * 12); let q = Math.atan2(dx, dz) - o.rotation.y; q = Math.atan2(Math.sin(q), Math.cos(q)); o.rotation.y += q * Math.min(1, dt * 7); }; W.tick.push(f); });
@@ -25,7 +25,7 @@ export const level2 = K => {
 
   // ---------- यज्ञ में बैठना ----------
   let me2 = null; const KC = [.15, 3.3, -32.9, 0, 1.15, -42.4];
-  const baitho = () => { Y.sabha(true); Object.values(Y.put).forEach(g => { g.visible = true; }); const me = K.me(); me.position.set(SEAT[0], 0, SEAT[1]); if (!me2) { me2 = person({ ...K.look(), seat: 1, pose: 'namaste' }); me2.scale.setScalar(.95); me2.position.set(SEAT[0], .1, SEAT[1]); me2.rotation.y = Math.atan2(KUND[0] - SEAT[0], KUND[1] - SEAT[1]); W.mandap.add(me2); W.people.push(me2); if (me.chalo) pehno(me2, 'yatri2'); } raho(me2, true); K.lock(true); };
+  const baitho = () => { Y.sabha(true); Object.values(Y.put).forEach(g => { g.visible = true; }); const me = K.me(); me.position.set(SEAT[0], 0, SEAT[1]); if (!me2) { me2 = person({ ...K.look(), seat: 1, pose: 'namaste' }); me2.scale.setScalar(.95); me2.position.set(SEAT[0], .1, SEAT[1]); me2.rotation.y = Math.atan2(KUND[0] - SEAT[0], KUND[1] - SEAT[1]); W.mandap.add(me2); W.people.push(me2); if (me.chalo) pehno(me2, 'yatri3'); } raho(me2, true); K.lock(true); };
   const utho = () => { if (me2) raho(me2, false); K.lock(false); const me = K.me(); me.position.set(1.5, 0, -38); me.rotation.y = Math.PI; K.yaw(0); };
   const bhabhak = (v = 1.55, ms = 700) => { const a = Y.agni; const b = a.to; a.to = v; setTimeout(() => { if (a.to === v) a.to = b; }, ms); };
 
