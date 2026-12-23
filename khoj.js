@@ -1,0 +1,9 @@
+// सीता जी की खोज: side view वाला गेम। ये sitakhoj/ folder में है और app के अंदर एक frame में खुलता है। सितारे S.rk में s1, s2 नाम से।
+DATA.ptsName.khoj='सीता जी की खोज: हर लेवल';
+{const m=GM2.find(x=>x[0]==='khoj');m[1]='सीता जी की खोज';m[2]='नया: दौड़ो, झूलो, गदा चलाओ';m[3]='sitakhoj/a/t1.jpg';m[4]='p-hanfire.webp';G2.khoj.n=2;GM2.splice(GM2.indexOf(m),1);GM2.unshift(m)}
+const khojCard=()=>{const a=S.rk?.s1||0,b=S.rk?.s2||0;return `<button class="katha khojc" data-a="play" data-g="khoj"><img src="sitakhoj/a/card.jpg" alt=""><span class="kt"><b>सीता जी की खोज</b><span>हनुमान जी के साथ जंगल और गुफा का रोमांच</span><span class="kl">लेवल 1: किष्किंधा का जंगल ${a?TARA(a):''}</span><span class="kl">लेवल 2: अंधेरी गुफा ${b?TARA(b):''}</span><i>${a||b?'आगे खेलो':'खेलना शुरू करो'}</i></span></button>`};
+GAMES.khoj=()=>{window.kathaOn=true;hush();quiet();bgmStop();$('#game').innerHTML=`<iframe class="kf" src="sitakhoj/?app=1&snd=${S.snd?1:0}&s1=${S.rk?.s1||0}&s2=${S.rk?.s2||0}" title="सीता जी की खोज" allow="autoplay; fullscreen"></iframe>`;$('.kf').onload=e=>{try{e.target.contentWindow.focus()}catch{}};history.pushState({katha:1},'');onStop(()=>{window.kathaOn=false;if(history.state?.katha)history.back();setTimeout(bgmGo,400)})};
+addEventListener('message',e=>{const f=$('.kf');if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data;if(d?.sk==='close')act.quit();
+if(d?.sk==='done'){const l=+d.level===2?2:1,st=Math.max(1,Math.min(3,+d.stars||1)),k='s'+l;S.rk={...S.rk,[k]:Math.max(S.rk?.[k]||0,st)};S.lv.khoj=Math.max(+S.lv.khoj||1,2);won('khoj',1,PT('khoj')+l*2,'सीता जी की खोज, लेवल '+l);save()}});
+// सीधा link खुले तो भी app के अंदर से ही चले, ताकि समय गिना जाए
+try{if(new URLSearchParams(location.search).get('khoj')!==null){history.replaceState(null,'',location.pathname);setTimeout(()=>{if(S.name&&$('#login').hidden)play('khoj')},1200)}}catch{}
