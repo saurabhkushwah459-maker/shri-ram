@@ -2,7 +2,7 @@
 <html lang="hi"><head><meta charset="utf-8">
 <script>if(parent===window)location.replace('../?katha='+(new URLSearchParams(location.search).get('lv')||''))</script>
 <title>राम कथा</title>
-<meta name="claude:search" content="राम कथा का पहला लेवल, एक 3D कहानी वाला गेम। खिलाड़ी यात्री बनकर अयोध्या में घूमता है, लोगों से बात करता है, घाट पर दीये जलाता है, बाज़ार से पूजा की चीज़ें लेता है और राजदरबार पहुँचता है। Vertical phone screen, तीर वाले बटन से चलने वाला Ramayana adventure game.">
+<meta name="claude:search" content="राम कथा का पहला लेवल, एक 3D कहानी वाला गेम। खिलाड़ी यात्री बनकर अयोध्या में घूमता है, लोगों से बात करता है, घाट पर दीये जलाता है, बाज़ार से पूजा की चीज़ें लेता है और राजदरबार पहुँचता है। Vertical या horizontal phone screen, तीर वाले बटन से चलने वाला Ramayana adventure game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#3a1006">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@500;700&display=swap">
@@ -29,7 +29,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hi{position:absolute;left:50%;bottom:196px;transform:translateX(-50%);background:#2a0b04c9;border-radius:14px;padding:7px 14px;font-size:15px;text-align:center;width:max-content;max-width:86%}
 #hb,#mp{position:absolute;top:12px;right:12px;width:50px;height:50px;border-radius:16px;background:#2a0b04c9;display:grid;place-items:center}#mn{top:68px}#mp{top:124px}#pk{top:182px}#hud[hidden]~#hb{right:auto;left:12px}
 #tl,#sb{pointer-events:none}#hb{z-index:4}#ts,#ti{z-index:5}#gh{z-index:6}
-#mv{position:absolute;inset:0;background:#e9c98c;display:flex;flex-direction:column}#mv header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 8px 18px;background:var(--mar)}#mv h2{font-size:28px;color:var(--gold)}#mv header button{min-height:48px;padding:0 18px;border-radius:16px;background:var(--red);font-weight:700}#mw{flex:1;position:relative;min-height:0}#mc{position:absolute;inset:0;width:100%;height:100%}#mv p{padding:9px 16px 12px;background:var(--mar);font-size:15.5px;text-align:center}
+#mv{position:absolute;inset:0;z-index:5;background:#e9c98c;display:flex;flex-direction:column}#mv header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 8px 18px;background:var(--mar)}#mv h2{font-size:28px;color:var(--gold)}#mv header button{min-height:48px;padding:0 18px;border-radius:16px;background:var(--red);font-weight:700}#mw{flex:1;position:relative;min-height:0}#mc{position:absolute;inset:0;width:100%;height:100%}#mv p{padding:9px 16px 12px;background:var(--mar);font-size:15.5px;text-align:center}
 #mw button{position:absolute;transform:translate(-50%,-50%);background:#fff6e2;color:var(--mar);border:2px solid #b3261a;border-radius:14px;font-weight:700;font-size:14px;line-height:1.15;padding:0 9px;min-height:44px;max-width:110px}#mw button.on{background:var(--red);color:#fff}
 #dp{position:absolute;left:14px;bottom:22px;width:174px;height:174px}#dp i{position:absolute;width:60px;height:60px;border-radius:19px;background:#2a0b04b8;border:2px solid #ffc24ab0;color:var(--gold);display:grid;place-items:center;transition:transform .12s,background .12s,color .12s}#dp svg{width:32px}#dp i.on{background:var(--gold);color:var(--mar);transform:scale(1.12);box-shadow:0 0 18px #ffc24a99}
 #dp [data-k=u]{left:57px;top:0}#dp [data-k=l]{left:0;top:57px}#dp [data-k=r]{right:0;top:57px}#dp [data-k=d]{left:57px;bottom:0}#dp b{position:absolute;left:73px;top:73px;width:28px;height:28px;border-radius:50%;background:#ffc24a55}
@@ -55,9 +55,22 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .khel{position:absolute;inset:0;z-index:3;background:#2a0b04e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:70px 16px 24px;text-align:center;touch-action:none}.khel h2{font-size:32px;color:var(--gold)}.khel canvas{width:min(94%,58dvh);aspect-ratio:1;touch-action:none}.khel .bar{width:min(80%,300px);height:14px;border-radius:9px;background:#fff1d22b;overflow:hidden}.khel .bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px;transition:width .2s}
 .khel .ch{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px}.khel .ch button{background:#fff6e2;color:var(--mar);border:3px solid #e9c98c;border-radius:18px;padding:7px 7px 9px;display:grid;gap:2px;justify-items:center}.khel .ch img{width:100%;max-height:19dvh;object-fit:cover;border-radius:12px;pointer-events:none}.khel .ch b{font:400 21px/1.15 var(--disp);color:var(--red)}.khel .ch small{font-size:14px;font-weight:700;line-height:1.2}.khel .ch .ok{border-color:#1d6a47;background:#e4f6e4}.khel .ch .no{border-color:var(--red);background:#ffd9d0}.khel .nm{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;min-height:54px}.khel .nm button{background:#fff1d21f;border:2px solid var(--gold);border-radius:16px;min-height:50px;padding:4px 18px;font-weight:700;font-size:19px}.khel .nm .on{background:var(--gold);color:var(--mar)}
 .tin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tin .al{padding:6px 4px;font-size:16px}.tin .on{background:var(--gold);color:var(--mar)}
-#rot{position:fixed;inset:0;z-index:9;background:#1c0703;display:none;place-content:center;text-align:center;gap:10px;padding:24px;font-size:20px}
-@media(orientation:landscape) and (max-height:520px){#rot{display:grid}}
 @media(max-height:640px){.pn h1{font-size:48px}#jo{width:112px;height:112px}#se{gap:8px;padding:12px 14px}#se h2{font-size:26px}}
+/* आड़ी screen */
+@media(orientation:landscape){#fr{max-width:none}
+#ms{right:auto;width:min(290px,37%);padding:7px 12px 8px}#ms b{font-size:17px}#ms li{font-size:14px;margin-top:2px}
+#hb,#mn,#mp{top:10px;width:46px;height:46px}#mn{right:66px}#mp{right:120px}#pk{top:64px}
+#dp{left:20px;bottom:12px;width:156px;height:156px}#dp i{width:54px;height:54px}#dp [data-k=u],#dp [data-k=d]{left:51px}#dp [data-k=l],#dp [data-k=r]{top:51px}#dp b{left:64px;top:64px}
+#jo{left:26px;bottom:20px;width:116px;height:116px}#jm{right:22px;bottom:16px}#ac{right:104px;bottom:18px}#hi{bottom:14px;max-width:44%}
+#dl{left:0;right:0;margin:auto;width:min(94%,740px);bottom:10px;padding:10px 18px;gap:4px}#dl b.d{font-size:19px}#dl p{font-size:17.5px;line-height:1.4;min-height:0}#dl .nx{min-height:36px}#op{grid-template-columns:1fr 1fr}#op button{min-height:46px;font-size:16px}
+#sb{bottom:18px;font-size:18px}#ti h1{font-size:44px}#ts{top:20%}#ct{top:4%;width:min(30%,150px)}
+.pn{padding:12px max(20px,50% - 330px) 14px;gap:9px;overflow-y:auto;touch-action:pan-y;justify-content:safe flex-end}.pn h1{font-size:40px}.pn .s{font-size:16px}.pn .go{min-height:48px;flex:none}.pn .al{min-height:44px;flex:none}.mid{justify-content:safe center}.mid h2{font-size:28px}
+#pa:not([hidden]){display:grid;grid-template-columns:1fr 1fr;align-content:safe center}#pa h2{grid-column:1/-1}
+#rs .st svg{width:44px}#rs dl{padding:9px 18px;gap:4px 12px}#rs .nx{padding:8px 18px}#rs:not([hidden]){display:grid;grid-template-columns:1fr 1fr;align-content:safe center;gap:8px 14px;padding-block:8px}#rs>p{display:none}#rs>h2,#rs>.st{align-self:center}#rs>button:last-child:nth-child(6){grid-column:1/-1}
+.khel{padding:10px 76px;gap:7px}.khel h2{font-size:24px}.khel canvas{width:62dvh}.khel .ch{max-width:620px;grid-template-columns:repeat(4,1fr)}.khel .ch img{max-height:34dvh}
+#st:not([hidden]){flex-flow:row wrap;align-content:safe flex-end}#st>:not(#hm):not(#sg){width:100%}#st>#go:not(.z),#st>#rz:not(.z){width:auto;flex:1}#st h1{text-align:center}
+#se{padding:10px max(14px,50% - 420px);display:grid;grid-template-columns:repeat(3,1fr);align-content:safe center;gap:9px}#se h2{grid-column:1/-1;margin:0;font-size:24px}#se .go{margin:0;align-self:center}
+#mv{flex-flow:row wrap;align-content:stretch}#mv header{order:1;width:190px;flex-direction:column;justify-content:center;gap:16px;padding:14px;text-align:center}#mv h2{font-size:23px}#mw{height:100%}#mv p{position:absolute;right:0;bottom:0;width:190px;padding:8px 12px 12px;font-size:13px;line-height:1.35}#mv header{padding-bottom:110px}#mw button{font-size:12.5px;padding:0 7px;min-height:32px}}
 @media(prefers-reduced-motion:reduce){#ac,#se{animation:none}}
 </style></head><body>
 <div id="fr">
@@ -82,7 +95,6 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
   <section id="mv" hidden><header><h2>अयोध्या का नक्शा</h2><button id="mx">बंद करो</button></header><div id="mw"><canvas id="mc" aria-hidden="true"></canvas></div><p id="mh"></p></section>
   <section class="pn mid" id="gh" hidden><h2>घर लौटना है?</h2><p id="gt"></p><button class="go" id="g3">हाँ, घर लौटो</button><button class="al" id="g4">नहीं, खेलते रहो</button></section>
 </div>
-<div id="rot"><b class="d" style="font-size:34px;color:#ffc24a">Phone सीधा पकड़ो</b>ये गेम खड़ी screen पर चलता है।</div>
 <script>
 // घर लौटना: पहले app से सीधे कहो, फिर संदेश से, और फिर भी गेम खुला रहे तो app का page ही खोल दो
 window.__ghar=()=>{const g=new URL('../',location.href).href,jao=()=>{try{top.location.href=g}catch{location.href=g}};if(parent===window){location.href=g;return}
