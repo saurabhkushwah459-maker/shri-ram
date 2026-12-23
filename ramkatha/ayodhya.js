@@ -2,6 +2,7 @@
 import { T, M, Build, part, box, cyl, ball, dome, ring, rock, lathe, onion, plane, rnd, pick, smooth, clamp } from './kit.js';
 import { imaratLoad } from './mahal.js';
 import { person, cow, hathi, mor } from './people.js';
+import { janwar } from './janwar.js';
 
 export const walls = [];            // [x0,z0,x1,z1,h] जिनसे टकराते हैं
 const wall = (x, z, w, d, h = 9) => walls.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, h]);
@@ -46,7 +47,7 @@ const jharokha = (b, x, y, z, ry = 0, s = 1, top = C.rose) => b.at([x, y, z], ry
   b.add('paint', box(), '#4a2414', [0, .5, .02], [1.1, .95, .5]); for (const q of [-.6, 0, .6]) b.add('stone', cyl(1, 6), C.pale, [q, .5, .46], [.055, .95, .055]);
   b.add('carve', box(), C.sand, [0, 1.42, .12], [1.55, .12, 1]); b.add('stone', onion(), top, [0, 1.52, .1], [.6, .42, .48]); kalash(b, 0, 2.24, .1, .28);
 });
-const mala = (b, a, z, n = 16, sag = .8) => { for (let i = 0; i <= n; i++) { const t = i / n, q = (t * 2 - 1); b.add('paint', ball(6, 4), i % 2 ? '#ff8a1c' : '#ffcf3a', [a[0] + (z[0] - a[0]) * t, a[1] + (z[1] - a[1]) * t - (1 - q * q) * sag, a[2] + (z[2] - a[2]) * t], .13, 0, 0); } };
+const mala = (b, a, z, n = 16, sag = .8, r = .13) => { for (let i = 0; i <= n; i++) { const t = i / n, q = (t * 2 - 1); b.add('paint', ball(6, 4), i % 2 ? '#ff8a1c' : '#ffcf3a', [a[0] + (z[0] - a[0]) * t, a[1] + (z[1] - a[1]) * t - (1 - q * q) * sag, a[2] + (z[2] - a[2]) * t], r, 0, 0); } };
 
 const house = (b, x, z, w, d, h, ry, col, k) => {
   const sw = Math.abs(Math.cos(ry)) > .7; wall(x, z, sw ? w : d, sw ? d : w, h);
@@ -103,7 +104,7 @@ const shop = (b, k, x, z, ry) => {
     if (k === 0) { [-1.7, -.6, .5, 1.6].forEach((X, i) => { tokri(X); for (let q = 0; q < 26; q++) { const a = rnd(6.28), r = rnd(.4); b.add('paint', ball(6, 4), [['#ff8a1c', '#ffb52e'], ['#f4648a', '#ffb0c4'], ['#ffd93a', '#fff0a0'], ['#fff6e8', '#f2d9d9']][i][q % 2], [X + Math.cos(a) * r, 1.08 + (.4 - r) * .5, .35 + Math.sin(a) * r], .085, 0, 0); } }); for (let i = 0; i < 7; i++) if (i !== 3) mala(b, [-2 + i * .66, 2.5, -.6], [-2 + i * .66 + .4, 2.5, -.6], 14, 1.05); }
     if (k === 1) { for (let i = 0; i < 9; i++) if (i !== 2 && i !== 7) b.add('paint', lathe([[0, 0], [.2, 0], [.34, .22], [.28, .44], [.15, .52], [.2, .6], [.14, .6]], 12), pick(['#b8542a', '#a4461f', '#c96a38']), [-1.9 + (i % 5) * .95, .8 + (i > 4 ? 0 : .02), i > 4 ? .75 : -.25], rnd(.8, 1.15)); for (let i = 0; i < 8; i++) b.add('paint', lathe([[0, 0], [.09, 0], [.15, .07], [.12, .07], [0, .03]], 9), '#c96a38', [-1.5 + i * .4, .8, 1], 1.1); for (const X of [-2.9, 2.9]) b.add('paint', lathe([[0, 0], [.35, 0], [.6, .45], [.48, .85], [.25, 1], [.36, 1.15]], 14), '#b8542a', [X, 0, .8]); }
     if (k === 2) [['#e8361f', .1], ['#ffc02e', .12], ['#7fb34c', .11], ['#f47b0b', .1]].forEach(([c, r], i) => { const X = -1.7 + i * 1.12; tokri(X); for (let q = 0; q < 18; q++) { const a = q * 2.4, d = .4 * Math.sqrt(1 - q / 19); b.add('paint', ball(8, 6), c, [X + Math.cos(a) * d * .9, 1.05 + q * .015, .35 + Math.sin(a) * d * .9], [r, i === 1 ? r * 1.4 : r, r]); } if (i % 2) for (let q = 0; q < 6; q++) b.add('paint', cyl(.4, 6), '#ffdc4a', [X - .3 + q * .1, 1.9, -.5], [.05, .4, .05], [0, 0, -.5 + q * .2]); });
-    if (k === 3) { for (let i = 0; i < 12; i++) b.add('cloth', cyl(1, 10), ['#c3281c', '#f47b0b', '#e8c23a', '#2f8a5a', '#1f6a9a', '#a83a7a'][i % 6], [-2 + (i % 6) * .7 + .3, .92 + Math.floor(i / 6) * .24, .35], [.13, .62, .13], [0, 0, 1.57]); ['#c3281c', '#f4c23a', '#1f6a9a', '#2f8a5a', '#a83a7a'].forEach((c, i) => { b.add('cloth', box(), c, [-1.85 + i * .92, 1.2, -.85], [.72, 1.5, .05]); b.add('gold', box(), C.gold, [-1.85 + i * .92, 1.22, -.82], [.72, .09, .04]); }); }
+    if (k === 3) { for (let i = 0; i < 12; i++) b.add('cloth', cyl(1, 10), ['#c3281c', '#f47b0b', '#e8c23a', '#2f8a5a', '#1f6a9a', '#a83a7a'][i % 6], [-2 + (i % 6) * .7 + .3, .92 + Math.floor(i / 6) * .24, .35], [.13, .62, .13], [0, 0, 1.57]); ['#c3281c', '#f4c23a', '#1f6a9a', '#2f8a5a', '#a83a7a'].forEach((c, i) => { if (i === 2) return; b.add('cloth', box(), c, [-1.85 + i * .92, 1.2, -.85], [.72, 1.5, .05]); b.add('gold', box(), C.gold, [-1.85 + i * .92, 1.22, -.82], [.72, .09, .04]); }); }
     if (k === 4) for (let i = 0; i < 14; i++) { const X = -1.95 + (i % 7) * .65, Z = i > 6 ? .75 : .1; b.add('paint', cyl(.8, 10), '#7a1a22', [X, .8, Z], [.22, .07, .22]); i % 3 ? b.add('gold', ring(.2, 14), C.gold, [X, .92, Z], [.14, .2, .14]) : b.add('gold', lathe([[0, 0], [.09, 0], [.05, .14], [.14, .3], [.1, .32], [0, .1]], 10), C.gold, [X, .87, Z]); b.add('paint', ball(6, 5), pick(['#c3141c', '#1f8a5a', '#2b5fc0']), [X, .95, Z + .13], .035); }
   });
 };
@@ -223,19 +224,19 @@ export const makeWorld = (scene, hi, yagya) => {
 
   // सरयू
   const water = new T.Mesh(new T.PlaneGeometry(112, 420, 1, 1).rotateX(-1.5708), new T.ShaderMaterial({
-    uniforms: { t: { value: 0 }, sun: { value: SUN }, fc: { value: new T.Color('#f5b970') } }, fog: false,
+    uniforms: { t: { value: 0 }, sun: { value: SUN }, fc: { value: new T.Color('#f5b970') }, sham: { value: 0 } }, fog: false,
     vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `varying vec3 w;uniform float t;uniform vec3 sun,fc;
+    fragmentShader: `varying vec3 w;uniform float t;uniform vec3 sun,fc;uniform float sham;
       void main(){vec2 p=w.xz;float a=sin(p.x*.55+t*1.1+sin(p.y*.23))+sin(p.y*.8-t*.9+p.x*.3),b=sin(p.y*.42+t*.8)+sin(p.x*1.1+p.y*.9+t*1.7)*.6;
       vec2 q=p*3.1;a+=.5*sin(q.x+t*2.3+sin(q.y));b+=.5*sin(q.y*1.2-t*2.);
       vec3 n=normalize(vec3(a*.05,1.,b*.05)),v=normalize(cameraPosition-w),r=reflect(-v,n);float f=pow(1.-max(dot(v,n),0.),3.);
       vec3 sky=mix(vec3(1.,.56,.22),vec3(.16,.36,.66),smoothstep(0.,.7,r.y));vec3 c=mix(vec3(.02,.2,.23),sky,.24+f*.7);
       c+=vec3(1.,.8,.5)*pow(max(dot(r,sun),0.),90.)*1.6;c+=vec3(1.,.85,.6)*smoothstep(1.55,2.2,a+b)*.12;
-      float d=length(cameraPosition-w);c=mix(c,fc,1.-exp(-d*d*.0000115));gl_FragColor=vec4(c,1.);
+      c=mix(c,c*vec3(.42,.36,.62),sham);float d=length(cameraPosition-w);c=mix(c,fc,1.-exp(-d*d*.0000115));gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` }));
-  water.position.set(-104, WATER, 20); city.add(water); tick.push(t => { water.material.uniforms.t.value = t; });
+  water.position.set(-104, WATER, 20); city.add(water); W.pani = water.material; tick.push(t => { water.material.uniforms.t.value = t; });
   // नावें
   for (const [x, z, s, v] of [[-60, 8, 1, .8], [-74, -20, 1.2, -.6], [-88, 40, 1.3, .7], [-66, 52, 1, -.9]]) { const n = naav(); n.scale.setScalar(s); city.add(n); const o = person({ roop: 'kisan', dhoti: '#f4ead2', skin: '#8a5230', turban: C.red, pose: 'talk' }); o.scale.setScalar(.95); o.position.set(0, .45, 1.6); n.add(o); W.people.push(o); let Z = z; tick.push((t, dt) => { Z += v * dt; if (Z > 75) Z = -60; if (Z < -60) Z = 75; n.position.set(x + Math.sin(t * .1 + z) * 2, WATER - .12 + Math.sin(t * 1.3 + z) * .07, Z); n.rotation.set(Math.sin(t + z) * .02, v > 0 ? 0 : Math.PI, Math.sin(t * 1.1 + z) * .04); }); }
 
@@ -281,9 +282,9 @@ export const makeWorld = (scene, hi, yagya) => {
     tick.push((t, dt, me) => { const A = pts[(s + 1) % pts.length], dx = A[0] - o.position.x, dz = A[1] - o.position.z, d = Math.hypot(dx, dz); if (d < .3) { s++; return; } const near = me && Math.hypot(me.x - o.position.x, me.z - o.position.z) < 1.5; f += ((near ? 0 : v) - f) * Math.min(1, dt * 5); o.sp = f; o.position.x += dx / d * f * dt; o.position.z += dz / d * f * dt; let q = Math.atan2(dx, dz) - o.rotation.y; q = Math.atan2(Math.sin(q), Math.cos(q)); o.rotation.y += q * Math.min(1, dt * 5); o.pose = near ? 'namaste' : ''; });
   }); W.walkers = walkers;
   // पशु
-  for (const [x, z, r] of [[-16, 8.6, 1.9], [14.5, 14.6, -2.2], [-36.8, -4, 2.6]]) { const c = cow(pick(['#f3ead9', '#e0c8a4']), pick(['#a5673a', '#5a3a26'])); c.position.set(x, 0, z); c.rotation.y = r; city.add(c); wall(x, z, 1.3, 1.6, 1.5); tick.push(t => { c.tail.rotation.z = Math.sin(t * 2 + x) * .4; }); }
-  for (const s of [-1, 1]) { const h = hathi(); h.position.set(s * 12.5, 0, -44.5); h.rotation.y = -s * .5; city.add(h); wall(s * 12.5, -44.5, 3, 4, 4); tick.push(t => { h.seg.forEach((q, i) => { q.rotation.x = Math.sin(t * .9 + i * .5 + s) * .11 + (i > 2 ? -.12 : .06); q.rotation.z = Math.sin(t * .7 + i * .4) * .07; }); h.rotation.z = Math.sin(t * .8 + s) * .008; }); }
-  for (const [x, z, r] of [[-17.5, -45.5, 1], [19, -40.5, -1], [16.5, 25.6, 2.6]]) { const m = mor(); m.position.set(x, 0, z); m.rotation.y = r; m.scale.setScalar(1.15); city.add(m); tick.push(t => { m.rotation.y = r + Math.sin(t * .4 + x) * .5; }); }
+  for (const [x, z, r] of [[-16, 8.6, 1.9], [14.5, 14.6, -2.2], [-36.8, -4, 2.6]]) { const c = cow(pick(['#f3ead9', '#e0c8a4']), pick(['#a5673a', '#5a3a26'])); c.position.set(x, 0, z); c.rotation.y = r; city.add(c); janwar('gaay', city, x, 0, z, r, { purana: [c], chare: .7 }); wall(x, z, 1.3, 1.6, 1.5); tick.push(t => { c.tail.rotation.z = Math.sin(t * 2 + x) * .4; }); }
+  for (const s of [-1, 1]) { const h = hathi(); h.position.set(s * 12.5, 0, -44.5); h.rotation.y = -s * .5; city.add(h); janwar('hathi', city, s * 12.5, 0, -44.5, -s * .5, { purana: [h] }); wall(s * 12.5, -44.5, 3, 4, 4); tick.push(t => { h.seg.forEach((q, i) => { q.rotation.x = Math.sin(t * .9 + i * .5 + s) * .11 + (i > 2 ? -.12 : .06); q.rotation.z = Math.sin(t * .7 + i * .4) * .07; }); h.rotation.z = Math.sin(t * .8 + s) * .008; }); }
+  for (const [x, z, r] of [[-17.5, -45.5, 1], [19, -40.5, -1], [16.5, 25.6, 2.6]]) { const m = mor(); m.position.set(x, 0, z); m.rotation.y = r; m.scale.setScalar(1.15); city.add(m); janwar('mor', city, x, 0, z, r, { purana: [m], s: 1.15 }); tick.push(t => { m.rotation.y = r + Math.sin(t * .4 + x) * .5; }); }
 
   // ---------- राजदरबार ----------
   walls.push([HALL - 13, -30, HALL - 11.6, 24, 9], [HALL + 11.6, -30, HALL + 13, 24, 9], [HALL - 13, 21, HALL + 13, 24, 9], [HALL - 13, -30, HALL + 13, -20.4, 9]);

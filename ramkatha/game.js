@@ -8,14 +8,18 @@ import { BOL2 } from './bol2.js';
 import { JAWAB } from './jawab.js';
 import { makeYagya, RAAH, VAN } from './yagya.js';
 import { level2 } from './lev2.js';
+import { BOL3 } from './bol3.js';
+import { makeJanma, PALNE } from './janma.js';
+import { level3 } from './lev3.js';
+import { janwarTick } from './janwar.js';
 
 const $ = s => document.getElementById(s), KEY = 'ramkatha1', wait = ms => new Promise(r => setTimeout(r, ms));
 let SV = { m: 0, stars: 0, done: 0, girl: 0, music: 1, snd: 1, lite: null }; try { SV = { ...SV, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch {} };
 // कौन सा लेवल: हर लेवल का हिसाब अलग रहता है
-const Q0 = new URLSearchParams(location.search), khula = SV.done || +Q0.get('k') > 0 || Q0.get('lv') === '2', LV = khula && (Q0.get('lv') || SV.lv) == 2 ? 2 : 1, PG = LV === 2 ? (SV.l2 ??= { m: 0, stars: 0, done: 0, p: null }) : SV;
+const Q0 = new URLSearchParams(location.search), lvQ = +Q0.get('lv') || 0, khula = SV.done || +Q0.get('k') > 0 || lvQ >= 2, khula3 = SV.l2?.done || +Q0.get('k2') > 0 || lvQ === 3, LVm = lvQ || SV.lv || 1, LV = LVm === 3 && khula3 ? 3 : LVm >= 2 && khula ? 2 : 1, NAAM = ['', 'अयोध्या नगरी', 'पुत्रेष्टि यज्ञ', 'श्रीराम जन्मोत्सव'], PG = LV > 1 ? (SV['l' + LV] ??= { m: 0, stars: 0, done: 0, p: null }) : SV;
 const goLv = n => { SV.lv = n; save(); Q0.delete('lv'); location.replace(location.pathname + '?' + Q0); };
-if (LV === 2) Object.assign(BOL, BOL2);
+if (LV === 2) Object.assign(BOL, BOL2); if (LV === 3) Object.assign(BOL, BOL3);
 const weak = (navigator.deviceMemory || 8) < 4 || (navigator.hardwareConcurrency || 8) < 5; let lite = SV.lite ?? weak;
 
 // ---------- आवाज़ ----------
@@ -28,11 +32,12 @@ const loop = async (n, v, bus) => { if (!ac || loops[n]) return; loops[n] = { v:
 const lv = (n, v) => { const l = loops[n]; if (l?.g && Math.abs(l.v - v) > .01) { l.v = v; l.g.gain.setTargetAtTime(v, ac.currentTime, .5); } };
 const tone = (f, t = .15, v = .1, at = 0) => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + at; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(g).connect(sg); o.start(n); o.stop(n + t + .05); };
 const good = () => [523, 659, 784].forEach((f, i) => tone(f, .35, .1, i * .09)), bad = () => tone(196, .3, .12);
+let surN = ''; const sur = n => { surN = n; if (n) loop(n, 0, mg); };
 let vo = null; const hush = () => { try { vo?.stop(); } catch {} vo = null; };
 // सामने वाला बोले: नई बात शुरू हो या पुरानी बंद हो, तो पिछली आवाज़ रुक जाती है
 let bs = null, bid = 0; const chup = () => { bid++; try { bs?.stop(); } catch {} bs = null; };
 const bolo = async (f, fin) => { chup(); const id = bid, s = await play(f, .95); if (!s) { if (id === bid) fin(); return; } if (id !== bid) { try { s.stop(); } catch {} return; } bs = s; s.onended = () => { if (id === bid) { bs = null; fin(); } }; };
-const BM = [['n', 'mata', 'bachcha'], ['sadhu', 'kv1'], ['phool', 'kumhar', 'phal', 'kapda', 'sunar'], ['sainik'], ['dash', 'mantri', 'rishi', 'kv2']], bolLoad = i => { if (ac) Object.values(BOL).forEach(([f]) => { if (LV === 2 ? f.startsWith(`y${i + 1}-`) : BM[i]?.some(p => f.startsWith('b-' + p))) load(f); }); };
+const BM = [['n', 'mata', 'bachcha'], ['sadhu', 'kv1'], ['phool', 'kumhar', 'phal', 'kapda', 'sunar'], ['sainik'], ['dash', 'mantri', 'rishi', 'kv2']], bolLoad = i => { if (ac) Object.values(BOL).forEach(([f]) => { if (LV > 1 ? f.startsWith(`${LV === 2 ? 'y' : 'z'}${LV === 2 ? i + 1 : i}-`) : BM[i]?.some(p => f.startsWith('b-' + p))) load(f); }); };
 // सही जवाब खिलाड़ी की आवाज़ में बोला जाए; गलत जवाब की कोई आवाज़ नहीं
 const jawab = t => new Promise(r => { const v = JAWAB[t]; if (!v || !SV.snd || !ac) { r(false); return; } let ok = false; const fin = () => { if (!ok) { ok = true; r(true); } }; setTimeout(fin, v[1] * 1000 + 1500); bolo(v[0], fin); });
 const jawabLoad = () => Object.values(JAWAB).forEach(([f]) => load(f));
@@ -46,14 +51,15 @@ R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.shadowM
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(62, .5, .15, 900); scene.fog = new T.FogExp2('#f5b970', .0034);
 const hemi = new T.HemisphereLight('#ffe9cc', '#b98a58', 1.9), sun = new T.DirectionalLight('#ffd296', 3.3); scene.add(hemi, sun, sun.target);
 sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 5, far: 130 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
-const sky = new T.Mesh(new T.SphereGeometry(800, 24, 14), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, t: { value: 0 } },
+const sky = new T.Mesh(new T.SphereGeometry(800, 24, 14), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN }, t: { value: 0 }, sham: { value: 0 } },
   vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 d;uniform vec3 sun;uniform float t;
+  fragmentShader: `varying vec3 d;uniform vec3 sun;uniform float t,sham;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float b(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.1+3.;a*=.5;}return v;}
   void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(1.,.56,.2),vec3(.95,.63,.36),smoothstep(0.,.17,y));c=mix(c,vec3(.13,.33,.66),smoothstep(.1,.6,y));
   float s=max(dot(v,sun),0.);c+=vec3(1.,.42,.1)*pow(s,7.)*.34+vec3(1.,.55,.2)*pow(s,70.)*.55+vec3(4.,2.7,1.3)*smoothstep(.9991,.9995,s);
   if(v.y>.02){vec2 p=v.xz/(v.y+.22)*1.5+t*.006;float k=smoothstep(.48,.78,b(p));c=mix(c,mix(vec3(1.,.6,.36),vec3(1.,.86,.7),smoothstep(.5,.8,b(p+.08))),k*.75*smoothstep(.02,.16,v.y));}
+  if(sham>0.){vec3 e=mix(vec3(.86,.34,.2),vec3(.34,.15,.36),smoothstep(0.,.22,y));e=mix(e,vec3(.045,.06,.2),smoothstep(.12,.6,y));vec3 g=floor(v*150.);float q=fract(sin(dot(g,vec3(12.9,78.2,37.7)))*43758.5);e+=vec3(1.,.95,.8)*step(.9972,q)*smoothstep(.12,.4,y)*(.6+.4*sin(t*3.+q*900.));e+=(c-vec3(.4))*.14;c=mix(c,e,sham);}
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -70,6 +76,9 @@ if (LV === 2) {
   makeYagya(scene, W, flame, !lite); W.spots.pankh = [[-27.5, -34], [18, 9.4], [-36.8, 19.6], [VAN - 20.4, 14.6], [VAN + 23.4, -3]];
 }
 
+if (LV === 3) { makeJanma(scene, W, flame, !lite, { hemi, sun, sky: sky.material, cam }); W.spots.pankh = [[-27.5, -34], [18, 9.4], [VAN - 18, 28], [VAN + 19.5, 8.2], [VAN - 13, 3.4]]; }
+else W.tick.push((t, dt) => janwarTick(dt, cam.position, !lite));
+
 // ---------- खिलाड़ी ----------
 const looks = [{ skin: '#a86c46', dhoti: '#eddfc4', border: '#d8c39a', kurta: '#efe2c8', turban: '#f1e6cf', bag: 1, beard: .5, mooch: 1, shoe: '#6b3a1c' }, { skin: '#d09a68', fem: 1, dhoti: '#f08a24', border: '#f0b23a', blouse: '#c3281c', odh: '#ffd23c', bag: 1 }];
 let me; const makeMe = () => { const o = me; me = !SV.girl && murtiHai('yatri3') ? murti('yatri3') : person(looks[SV.girl ? 1 : 0]); me.scale.setScalar(.95); scene.add(me); if (o) { me.position.copy(o.position); me.rotation.copy(o.rotation); me.visible = o.visible; me.pose = o.pose; me.air = o.air; scene.remove(o); } else { me.position.set(0, 0, 80); me.rotation.y = Math.PI; } }; makeMe(); 
@@ -80,7 +89,7 @@ let me; const makeMe = () => { const o = me; me = !SV.girl && murtiHai('yatri3')
   await murtiLoad('vashishth'); [W.log.rishi, W.Y?.vashY].forEach(p => pehno(p, 'vashishth'));
   if (W.Y) { await murtiLoad('kaushalya'); pehno(W.Y.rani[0][1], 'kaushalya'); }
   // बाकी सब: जिसके कपड़ों में 'roop' लिखा है, वह उसी नाम का रूप पहनता है। पास के मिशन वाले पहले
-  const kram = LV === 2 ? ['sumantra', 'rishyashring', 'shishya', 'divya', 'sumitra', 'kaikeyi', 'rishi1', 'rishi2', 'rishi3', 'sainik', 'phoolwali', 'kapdewala'] : ['grihastha', 'mataji', 'bachcha', 'kisan', 'grihini', 'nagar2', 'karigar', 'sainik', 'sadhu', 'phoolwali', 'kumhar', 'phalwala', 'kapdewala', 'sunar', 'sumantra', 'rishi1', 'rishi2'], sab = [...new Set(W.people.map(p => p.o?.roop).filter(Boolean))];
+  const kram = LV === 3 ? ['grihini', 'nagar2', 'kaushalya', 'phoolwali', 'sainik', 'kaikeyi', 'sumitra', 'sumantra', 'kapdewala', 'sunar', 'grihastha', 'mataji', 'bachcha'] : LV === 2 ? ['sumantra', 'rishyashring', 'shishya', 'divya', 'sumitra', 'kaikeyi', 'rishi1', 'rishi2', 'rishi3', 'sainik', 'phoolwali', 'kapdewala'] : ['grihastha', 'mataji', 'bachcha', 'kisan', 'grihini', 'nagar2', 'karigar', 'sainik', 'sadhu', 'phoolwali', 'kumhar', 'phalwala', 'kapdewala', 'sunar', 'sumantra', 'rishi1', 'rishi2'], sab = [...new Set(W.people.map(p => p.o?.roop).filter(Boolean))];
   for (const n of [...kram.filter(k => sab.includes(k)), ...sab.filter(k => !kram.includes(k))]) { await murtiLoad(n); W.people.filter(p => p.o?.roop === n).forEach(p => pehno(p, n)); await wait(60); }
   W.sajSab = 1;
 })();
@@ -94,6 +103,7 @@ const mark = part(b => { b.add('gold', cyl(0, 4), '#ffd35c', [0, .62, 0], [.3, .
 const halo = new T.Mesh(new T.RingGeometry(.62, .8, 32).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#ffd35c', transparent: true, opacity: .8, depthWrite: false })); scene.add(mark, halo);
 const NT = 14, trail = new T.InstancedMesh(new T.CircleGeometry(.13, 10).rotateX(-1.5708), new T.MeshBasicMaterial({ color: '#ffb92e', transparent: true, opacity: .95, depthWrite: false }), NT); trail.frustumCulled = false; scene.add(trail);
 const ND = { s: [0, 80], a: [0, 60], b: [0, 25], w: [-9, 12], e: [9, 12], n: [0, 0], g: [-36.4, 12], gd: [-39.6, 22], gb: [-38.4, 30], b1: [18, 5], b2: [32, 4], b3: [40, 6], p: [0, -36], p2: [1, -51] }, ED = 's-a a-b b-w b-e w-n e-n w-g g-gd gd-gb e-b1 n-b1 b1-b2 b2-b3 n-p p-p2'.split(' ').map(e => e.split('-'));
+if (LV === 3) { Object.assign(ND, { r2: [-17, -38.6], r3: [-24, -33], g1: [VAN, 42], g2: [VAN, 24], g3: [VAN - 9.6, 21], g4: [VAN - 9.6, 7], g5: [VAN + 9.6, 21], g6: [VAN + 9.6, 7], g7: [VAN, 4.6], g8: [VAN, -4], g9: [VAN, -11] }); ED.push(['p', 'r2'], ['r2', 'r3'], ...'g1-g2 g2-g3 g2-g5 g3-g4 g5-g6 g4-g7 g6-g7 g7-g8 g8-g9'.split(' ').map(e => e.split('-'))); }
 if (LV === 2) { Object.assign(ND, { q1: [7.6, -37.6], q2: [7.6, -49] }); ED.splice(ED.findIndex(e => e[0] === 'p' && e[1] === 'p2'), 1, ['p', 'q1'], ['q1', 'q2'], ['q2', 'p2']); ED.push(['p', 'r1'], ['r1', 'r2'], ['r2', 'r3']); Object.assign(ND, { r1: [-7.6, -36], r2: [-17, -38.6], r3: [-23, -34] });
   RAAH.forEach((p, i) => { ND['v' + i] = [VAN + p[0], p[1]]; if (i) ED.push(['v' + (i - 1), 'v' + i]); }); [['w1', -19, 17, 'v2'], ['w2', -24, 8, 'w1'], ['w3', 18, 3, 'v4'], ['w4', 25, -4, 'w3']].forEach(([k, x, z, a]) => { ND[k] = [VAN + x, z]; ED.push([k, a]); }); }
 const D2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -117,7 +127,7 @@ const tick1 = id => { hintT = clock; const t = tasks.find(q => q.id === id); if 
 const done = id => tasks.find(q => q.id === id)?.k;
 const toast = t => { $('tl').innerHTML = `<div id="ts"></div>`; $('ts').textContent = t; const q = $('ts'); setTimeout(() => q.remove(), 3300); };
 const next = async () => { const m = MI[mi]; tgt = null; if (m?.end) await m.end(); if (mi < MI.length - 1) { toast(`मिशन ${mi + 1} पूरा!`); play('a-ghanta', .5); PG.m = mi + 1; save(); await wait(900); start(mi + 1); } };
-let dest = null; const start = (i, P) => { mi = i; hintT = clock; dest = null; const m = MI[i]; bolLoad(i); setTimeout(() => bolLoad(i + 1), 9000); tasks = m.k.map(q => ({ ...q })); acts = m.a(); if (P && i !== 3) wapas(P); hudM(); return m.go?.(P); };
+let dest = null; const start = (i, P) => { mi = i; hintT = clock; dest = null; const m = MI[i]; bolLoad(i); setTimeout(() => bolLoad(i + 1), 9000); tasks = m.k.map(q => ({ ...q })); acts = m.a(); if (P && (LV === 3 || i !== 3)) wapas(P); hudM(); return m.go?.(P); };
 const wapas = P => { tasks.forEach(t => { if (P.k[t.id]) { t.c = P.k[t.id]; if (!t.n || t.c >= t.n) t.k = 1; } }); acts.forEach(a => { if (P.g.includes(a.key)) a.gone = 1; }); };
 
 let MI = [
@@ -154,7 +164,7 @@ const boats = []; const diya = (x, z) => { const g = part(b => { b.add('leaf', l
 let dRes = null, cc = null, npcNow = null; const camTo = (x, y, z, a, b, c, cut) => { cc = { p: new T.Vector3(x, y, z), l: new T.Vector3(a, b, c) }; if (cut) { cam.position.copy(cc.p); look.copy(cc.l); } };
 const say = (o, name, text, opts) => new Promise(res => {
   mode = 'talk'; jx = jy = 0; $('hud').hidden = true; if (o || !opts) noSub();
-  if (o && o !== W.palna) { npcNow = o; me.visible = false; if (!o.sit) face(o, me); if (Math.hypot(o.position.x - me.position.x, o.position.z - me.position.z) > .1) face(me, o); if (o.pose !== 'lap' && o.pose !== 'spear') { o.was ??= o.pose; o.pose = 'talk'; }
+  if (o && o !== W.palna) { npcNow = o; me.visible = false; if (!o.sit) face(o, me); if (Math.hypot(o.position.x - me.position.x, o.position.z - me.position.z) > .1) face(me, o); if (o.pose !== 'lap' && o.pose !== 'spear' && o.pose !== 'godi') { o.was ??= o.pose; o.pose = 'talk'; }
     const s = o.scale.y, hy = o.position.y + aankhY(o) * s, dx = me.position.x - o.position.x, dz = me.position.z - o.position.z, d = Math.hypot(dx, dz) || 1, r = o.sit ? o.rotation.y : Math.atan2(dx, dz); const dk = [L.phool, L.kumhar, L.phal, L.kapda, L.sunar].includes(o), q = dk ? o.home : r + (o === L.mantri ? .5 : .38), D = dk ? 1.75 : 1.95 * s + .55; if (dk) o.rotation.y = o.home; camTo(o.position.x + Math.sin(q) * D, hy + (dk ? .24 : .06), o.position.z + Math.cos(q) * D, o.position.x, hy - .42 * s - .04, o.position.z); }
   else if (o) camTo(HALL + 3.4, 2.6, -14.6, HALL + 4.3, 1.5, -18.4);
   $('dl').hidden = false; $('dn').textContent = name; $('op').innerHTML = ''; $('dx').hidden = true; const vb = BOL[text] || BOL[name + ': ' + text], who = npcNow, still = () => { if (who?.pose === 'talk') who.pose = who.was || ''; }; let bolta = !!vb && !!SV.snd;
@@ -168,7 +178,7 @@ $('dl').onclick = () => dRes?.tap(); $('dx').onclick = e => { e.stopPropagation(
 
 // सही जवाब चुनने तक रुको; पहली बार में सही हो तो true
 const chuno = async (npc, nm, q, o, a) => { let first = true; const pr = say(npc, nm, q, o); dRes.hold = async (k, b) => { if (b.classList.contains('ok') || chuno.busy) return; if (k === a) { chuno.busy = 1; b.classList.add('ok'); chup(); good(); await wait(450); if (!await jawab(o[k])) await wait(300); chuno.busy = 0; const d = dRes; d.hold = null; d.close(k); } else { first = false; chup(); b.classList.add('no'); bad(); } }; await pr; return first; };
-async function sawal(nm, aao, Q, jao) { await say(L.rishi, nm, aao); kn = 0; for (const [q, o, a, p] of Q) if (await chuno(L.rishi, nm, q, o, a)) kn += p; await say(L.rishi, nm, jao); tick1('gy'); }
+async function sawal(nm, aao, Q, jao, npc = L.rishi) { await say(npc, nm, aao); kn = 0; for (const [q, o, a, p] of Q) if (await chuno(npc, nm, q, o, a)) kn += p; await say(npc, nm, jao); tick1('gy'); }
 const quiz = () => sawal('ऋषि', 'यात्री, अयोध्या घूम आए? तो मेरे तीन सवालों के जवाब दो।', [['अयोध्या किस नदी के किनारे बसी थी?', ['गंगा', 'सरयू', 'नर्मदा'], 1, 40], ['अयोध्या के राजा कौन थे?', ['राजा जनक', 'राजा दशरथ', 'राजा सुग्रीव'], 1, 30], ['अयोध्या किस वंश की राजधानी थी?', ['सूर्यवंश', 'चंद्रवंश', 'यदुवंश'], 0, 30]], 'बहुत अच्छे! तुमने अयोध्या को सिर्फ़ देखा नहीं, समझा भी है।');
 
 // ---------- scene ----------
@@ -187,14 +197,14 @@ async function dwar() {
 }
 const darbar = keep => { W.city.visible = false; W.hall.visible = true; if (W.van) W.van.visible = false; if (!keep) { me.position.set(HALL, 0, 16.5); me.rotation.y = Math.PI; yaw = 0; } scene.fog.color.set('#f5b970'); hemi.color.set('#ffe9cc'); scene.fog.density = .004; hemi.intensity = 2.5; sun.intensity = 1.5; R.toneMappingExposure = 1.05; };
 const nagar = () => { W.city.visible = true; W.hall.visible = false; if (W.van) W.van.visible = false; scene.fog.color.set('#f5b970'); hemi.color.set('#ffe9cc'); scene.fog.density = .0034; hemi.intensity = 1.9; sun.intensity = 3.3; R.toneMappingExposure = 1.12; };
-const van = () => { W.city.visible = W.hall.visible = false; W.van.visible = true; scene.fog.color.set('#d9cf94'); scene.fog.density = .0085; hemi.color.set('#f6f0c8'); hemi.intensity = 1.9; sun.intensity = 3.1; R.toneMappingExposure = 1.1; };
+const van = () => { W.city.visible = W.hall.visible = false; W.van.visible = true; const v = W.vanRang || { fog: '#d9cf94', dens: .0085, hemi: '#f6f0c8', hi: 1.9, sun: 3.1, ex: 1.1 }; scene.fog.color.set(v.fog); scene.fog.density = v.dens; hemi.color.set(v.hemi); hemi.intensity = v.hi; sun.intensity = v.sun; R.toneMappingExposure = v.ex; W.J?.subah(); };
 async function samapt(o = {}) {
   $('hb').hidden = true;
-  mode = 'cine'; hudOn(false); fade(1); await wait(800); nagar(); me.visible = false; play('a-shankh', .7); play('a-ghanta', .5); skip = false; $('sk').hidden = false; fade(0);
+  mode = 'cine'; hudOn(false); fade(1); await wait(800); if (o.pehle) o.pehle(); else nagar(); me.visible = false; play('a-shankh', .7); play('a-ghanta', .5); skip = false; $('sk').hidden = false; fade(0);
   const f = film(...(o.film || [[[-70, 20, 60], [-30, 34, 80], [30, 40, 70], [52, 44, 20], [20, 40, 40]], [[0, 4, 0], [0, 6, -10], [0, 8, -30], [0, 10, -50], [0, 14, -64]], 15])); talkOver(o.vo || 'kv4', o.subs || [[0, 'आपने अयोध्या नगरी की यात्रा पूरी कर ली है।'], [3.4, 'लेकिन इस महान नगरी की कहानी में अभी बहुत कुछ बाकी है।'], [7.6, 'एक ऐसा दिव्य अध्याय आने वाला है,'], [9.9, 'जो पूरी अयोध्या के इतिहास को बदल देगा।'], [13.2, '']]); await f; noSub(); $('sk').hidden = true;
   const st = 1 + (pankh >= 3) + (kn === 100); PG.stars = Math.max(PG.stars, st); const first = !PG.done; PG.done = 1; PG.m = 0; PG.p = null; save(); good(); play('a-ghanta', .5);
   const s = v => `<svg viewBox="0 0 24 24" fill="${v ? '#ffc24a' : '#ffffff22'}"><path d="M12 1.800l3.100 6.600 7.200.9-5.300 5 1.400 7.100L12 17.900l-6.400 3.500L7 14.300l-5.300-5 7.200-.9z"/></svg>`;
-  $('rs').innerHTML = `<h2>लेवल पूरा हुआ!</h2><p>${o.naam || 'अयोध्या नगरी'}</p><div class="st" role="img" aria-label="${st} सितारे">${s(1)}${s(st > 1)}${s(st > 2)}</div><dl><dt>मिशन पूरे</dt><dd>5/5</dd><dt>मोर पंख (3 पर सितारा)</dt><dd>${pankh}/5</dd><dt>ज्ञान (पहली बार में सही)</dt><dd>${kn}/100</dd>${LV === 2 ? `<dt>कुल अंक</dt><dd>${100 + kn}/200</dd>` : ''}</dl><div class="nx"><b class="d" style="font-size:22px;color:#ffc24a">अगला अध्याय</b><p>${o.agla || 'लेवल 2: पुत्रेष्टि यज्ञ'}</p>${o.aglaT ? `<p>${o.aglaT}</p>` : ''}</div>${LV === 1 ? '<button class="go" id="rn">लेवल 2 खेलो</button>' : ''}<button class="${LV === 1 ? 'al' : 'go'}" id="ra">फिर से खेलो</button>`; if (LV === 1) $('rn').onclick = () => goLv(2); $('rs').hidden = false; $('ra').onclick = () => location.reload();
+  $('rs').innerHTML = `<h2>लेवल पूरा हुआ!</h2><p>${o.naam || 'अयोध्या नगरी'}</p><div class="st" role="img" aria-label="${st} सितारे">${s(1)}${s(st > 1)}${s(st > 2)}</div><dl><dt>मिशन पूरे</dt><dd>${o.mi || '5/5'}</dd><dt>मोर पंख (3 पर सितारा)</dt><dd>${pankh}/5</dd><dt>ज्ञान (पहली बार में सही)</dt><dd>${kn}/100</dd>${LV > 1 ? `<dt>कुल अंक</dt><dd>${100 + kn}/200</dd>` : ''}${o.padak ? `<dt>उपलब्धि</dt><dd>${o.padak}</dd>` : ''}</dl><div class="nx"><b class="d" style="font-size:22px;color:#ffc24a">अगला अध्याय</b><p>${o.agla || 'लेवल 2: पुत्रेष्टि यज्ञ'}</p>${o.aglaT ? `<p>${o.aglaT}</p>` : ''}</div>${LV < 3 ? `<button class="go" id="rn">लेवल ${LV + 1} खेलो</button>` : ''}<button class="${LV < 3 ? 'al' : 'go'}" id="ra">फिर से खेलो</button>`; if (LV < 3) $('rn').onclick = () => goLv(LV + 1); $('rs').hidden = false; $('ra').onclick = () => location.reload();
   if (inApp.has('app')) { parent.postMessage({ rk: 'done', level: LV, stars: st }, location.origin); $('rs').insertAdjacentHTML('beforeend', '<button class="al" id="rh">श्री राम app पर लौटो</button>'); $('rh').onclick = $('p6').onclick; }
 }
 
@@ -219,7 +229,7 @@ const tick = dt => {
   for (const f of flames) { const s = f.s * (1 + Math.sin(clock * 11 + f.p) * .1 + Math.sin(clock * 17 + f.p * 2) * .06); f.scale.set(s * .8, s * 1.25, 1); }
   for (const b of boats) { b.t += dt; const k = smooth((b.t - .8) / 3.2), x = b.x0 - k * 9.5 - Math.max(0, b.t - 4) * .35; b.g.position.set(x, x < -51 ? WATER + .06 + Math.sin(clock * 1.6 + b.z0) * .04 : Math.max(WATER + .06, ground(x, b.z0) + .05 + Math.sin(k * 3.14) * .3), b.z0 + Math.max(0, b.t - 3) * .3); }
   feathers.forEach((g, i) => { if (!g.visible) return; g.rotation.y = clock * 1.6 + i; g.position.y = 1.15 + Math.sin(clock * 2 + i) * .12; if (mode === 'play' && Math.hypot(g.position.x - p.x, g.position.z - p.z) < 1.5) { g.visible = false; pankh++; $('pn').textContent = pankh + '/5'; good(); toast('मोर पंख मिला!'); } });
-  if (!hallIn()) { lv('a-lehar', clamp(1 - (p.x + 50) / 34, 0, 1) * .4); lv('a-jungle', vanIn() ? .42 : .22); if (W.Y) lv('../a-aag', vanIn() ? 0 : Math.min(1, W.Y.agni.k) * clamp(1 - (Math.hypot(p.x, p.z + 42) - 4) / 16, 0, 1) * .55); } else { lv('a-lehar', 0); lv('a-jungle', .04); } lv('bgm', bs || (vo && subT) ? .07 : .2);
+  if (!hallIn()) { lv('a-lehar', clamp(1 - (p.x + 50) / 34, 0, 1) * .4); lv('a-jungle', vanIn() ? .42 : .22); if (W.Y) lv('../a-aag', vanIn() ? 0 : Math.min(1, W.Y.agni.k) * clamp(1 - (Math.hypot(p.x, p.z + 42) - 4) / 16, 0, 1) * .55); } else { lv('a-lehar', 0); lv('a-jungle', .04); } { const b = bs || (vo && subT) ? .3 : 1; lv('bgm', surN ? 0 : .2 * b); for (const n of ['z-bansi', 'z-utsav']) lv(n, surN === n ? (n === 'z-utsav' ? .34 : .3) * b : 0); }
   // पास क्या है
   if (mode === 'play') {
     const l = acts.filter(a => (!a.on || a.on()) && !done(a.id) && !a.gone && (a.id !== 'v0' || done('du'))); hot = null; let bd = 1e9; near2 = null; let nb = 1e9;
@@ -270,7 +280,7 @@ const drawMap = () => {
   x.save(); x.translate(X(p.x), Y(p.z)); x.rotate(Math.PI - (hallIn() ? Math.PI : me.rotation.y)); x.fillStyle = '#1b4fa8'; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -13); x.lineTo(10, 10); x.lineTo(0, 5); x.lineTo(-10, 10); x.closePath(); x.stroke(); x.fill(); x.restore();
 };
 const closeMap = () => { $('mv').hidden = true; paused = false; ac?.resume(); }; $('mx').onclick = closeMap;
-$('mp').onclick = () => { if (mode !== 'play' || lock) return; if (vanIn()) { toast('ये वन है। केसरिया झंडे ही रास्ता बताते हैं'); hintT = -99; return; } paused = true; jx = jy = 0; $('mv').hidden = false; $('mh').textContent = hallIn() ? 'आप अभी राजमहल के अंदर हो।' : 'नीला तीर आप हो, लाल निशान वहाँ जहाँ जाना है। किसी जगह को दबाओ तो उसका रास्ता दिखेगा।'; drawMap(); };
+$('mp').onclick = () => { if (mode !== 'play' || lock) return; if (vanIn()) { toast(W.vanNaam ? 'ये राज उद्यान है। सुनहरी बिंदियाँ रास्ता बताती हैं' : 'ये वन है। केसरिया झंडे ही रास्ता बताते हैं'); hintT = -99; return; } paused = true; jx = jy = 0; $('mv').hidden = false; $('mh').textContent = hallIn() ? 'आप अभी राजमहल के अंदर हो।' : 'नीला तीर आप हो, लाल निशान वहाँ जहाँ जाना है। किसी जगह को दबाओ तो उसका रास्ता दिखेगा।'; drawMap(); };
  if (inApp.has('app')) { const back = goHome; $('p6').hidden = $('hm').hidden = false; $('p6').onclick = $('hm').onclick = back; if (inApp.get('snd') === '0') SV.snd = SV.music = 0; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { ac?.suspend(); if (mode === 'play') pause(); } else if (!paused) ac?.resume(); });
 
@@ -280,26 +290,27 @@ const qual = () => { const sh = !lite; pr = Math.min(devicePixelRatio || 1, lite
 let last = performance.now(), slow = 0, fast = 0; const frame = t => { requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; if (paused || window.__hold) return; const dt = Math.min(.05, raw); if (raw < .5 && mode !== 'menu') { if (raw > .034) slow++; else fast++; if (slow + fast > 150) { if (slow > 95) { if (!lite) { lite = true; qual(); } else if (pr > .8) { pr = Math.max(.75, pr - .2); size(); } } slow = fast = 0; } } tick(dt); R.render(scene, cam); };
 
 // ---------- शुरुआत ----------
-if (LV === 2) {
+let khelF = null;
+if (LV > 1) {
   const cinema = async f => { mode = 'cine'; hudOn(false); await f(); mode = 'play'; hudOn(true); };
   const tween = async (ms, f) => { const t0 = clock; for (;;) { const k = clamp((clock - t0) * 1000 / ms, 0, 1); f(k); if (k >= 1) return; await wait(16); } };
   const snap = () => { cc = null; const p = me.position, cp = Math.cos(pit); cd = dist; cam.position.set(p.x + Math.sin(yaw) * cp * cd, p.y + 1.75 + Math.sin(pit) * cd, p.z + Math.cos(yaw) * cp * cd); look.set(p.x, p.y + 1.75, p.z); hintT = clock; };
-  const L2 = level2({ W, say, tick1, done, at, toast, wait, play, good, bad, tone, camTo, fade, talkOver, noSub, chuno, cinema, tween, snap, darbar, nagar, van, yaad, samapt, face, quiz: sawal,
+  const L2 = (LV === 3 ? level3 : level2)({ sur, mode: v => { mode = v; hudOn(v === 'play'); if (v !== 'play') jx = jy = 0; }, khel: f => { khelF = f; }, chitra: s => { $('ct').hidden = !s; if (s) $('ct').src = s; }, W, say, tick1, done, at, toast, wait, play, good, bad, tone, camTo, fade, talkOver, noSub, chuno, cinema, tween, snap, darbar, nagar, van, yaad, samapt, face, quiz: sawal,
     film: async (a, b, d) => { await film(a, b, d); camTo(...a.at(-1), ...b.at(-1)); }, me: () => me, look: () => looks[SV.girl ? 1 : 0], lock: setLock, yaw: v => { yaw = v; }, cc: v => { cc = v; }, count: id => tasks.find(q => q.id === id)?.c || 0,
     skip: v => { skip = false; $('sk').hidden = !v; }, skipped: () => skip, title: (a, b) => { $('tl').innerHTML = '<div id="ti"><p></p><h1></h1></div>'; const t = $('tl').firstChild; t.children[0].textContent = a; t.children[1].textContent = b; setTimeout(() => t.remove(), 5100); } });
   MI = L2.MI; MI.opening = L2.opening;
 }
 // लेवल चुनना
-document.querySelectorAll('#st .two').forEach(e => { e.hidden = false; }); $('lvn').textContent = LV === 2 ? 'लेवल 2: पुत्रेष्टि यज्ञ।' : 'लेवल 1: अयोध्या नगरी।'; $('l' + LV).classList.add('on'); $('l1').onclick = () => LV !== 1 && goLv(1); $('l2').onclick = () => LV !== 2 && goLv(2); if (!khula) { $('l2').disabled = true; $('l2').textContent = 'लेवल 2: पहले लेवल 1 पूरा करो'; }
+document.querySelectorAll('#st .two').forEach(e => { e.hidden = false; }); $('lvn').textContent = `लेवल ${LV}: ${NAAM[LV]}।`; $('l' + LV).classList.add('on'); [1, 2, 3].forEach(n => { const e = $('l' + n); e.onclick = () => LV !== n && goLv(n); if (n === 2 && !khula || n === 3 && !khula3) { e.disabled = true; e.title = `पहले लेवल ${n - 1} पूरा करो`; e.insertAdjacentHTML('beforeend', ' <svg width="14" height="16" viewBox="0 0 14 16" aria-label="बंद"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>'); } }); if (LV === 3) $('rz').textContent = '';
 const pickG = g => { SV.girl = g; save(); $('g0').classList.toggle('on', !g); $('g1').classList.toggle('on', !!g); makeMe(); }; $('g0').onclick = () => pickG(0); $('g1').onclick = () => pickG(1); pickG(SV.girl);
-try { const n = JSON.parse(localStorage.getItem('shriram1') || 'null')?.name; if (n) $('sn').textContent = `${n}, ${LV === 2 ? 'महाराज दशरथ के यज्ञ में साथ चलो।' : 'यात्री बनकर त्रेतायुग की अयोध्या में चलो।'}`; } catch {}
+try { const n = JSON.parse(localStorage.getItem('shriram1') || 'null')?.name; if (n) $('sn').textContent = `${n}, ${LV === 3 ? 'श्रीराम के जन्मोत्सव में आपका स्वागत है।' : LV === 2 ? 'महाराज दशरथ के यज्ञ में साथ चलो।' : 'यात्री बनकर त्रेतायुग की अयोध्या में चलो।'}`; } catch {}
 let yT = 2; const begin = async (m, P) => { audio(); $('st').hidden = true; $('hb').hidden = false; ['a-shankh', 'a-ghanta', 'a-dhol', 'kv1', 'kv2', 'kv3', 'kv4'].forEach(load); setTimeout(jawabLoad, 5000); loop('bgm', .2, mg); loop('a-jungle', .22, sg); loop('a-lehar', 0, sg);
-  if (LV === 2) {
-    loop('../a-aag', 0, sg); ['y0-kv1', 'y0-dash1', 'y0-vash1', 'y3-kv2', 'y4-kv3', 'y5-kv4'].forEach(load);
+  if (LV > 1) {
+    if (LV === 2) { loop('../a-aag', 0, sg); ['y0-kv1', 'y0-dash1', 'y0-vash1', 'y3-kv2', 'y4-kv3', 'y5-kv4'].forEach(load); } else { ['z0-kv1', 'z1-kv2', 'z3-kv3', 'z4-kv4', 'z5-kv5', 'z5-kv6', 'z-jay', 'z-hathi', 'z-mor', 'z-gaay', 'z-ghoda', 'z-shishu'].forEach(load); setTimeout(() => ['z-bansi', 'z-utsav'].forEach(load), 2500); }
     if (P) { P.f.forEach(i => { feathers[i].visible = false; }); pankh = P.f.length; $('pn').textContent = pankh + '/5'; }
     if (!m && !P) { await MI.opening(); start(0); $('hi').hidden = false; $('hi').textContent = 'बाएँ गोले से चलो। दाईं तरफ़ उंगली सरकाकर चारों ओर देखो।'; setTimeout(() => { $('hi').hidden = true; }, 6000); return; }
     mode = 'play'; hudOn(true); start(m, P); const zn = x => x > 600 ? 2 : x > 300 ? 1 : 0;
-    if (P && mode === 'play' && m !== 3) { const z = W.van.visible ? 2 : W.hall.visible ? 1 : 0; if (zn(P.x) === z) { me.position.set(P.x, ground(P.x, P.z), P.z); me.rotation.y = P.r; yaw = P.r + Math.PI; } else { me.position.set([0, HALL, VAN][z], 0, [-33, 5, 42][z]); me.rotation.y = Math.PI; yaw = 0; } }
+    if (P && mode === 'play' && (LV === 3 || m !== 3)) { const z = W.van.visible ? 2 : W.hall.visible ? 1 : 0; if (zn(P.x) === z) { me.position.set(P.x, ground(P.x, P.z), P.z); me.rotation.y = P.r; yaw = P.r + Math.PI; } else { me.position.set([0, HALL, VAN][z], 0, [-33, 5, 42][z]); me.rotation.y = Math.PI; yaw = 0; } }
     if (P && mode === 'play') { look.set(me.position.x, 1.5, me.position.z); toast('जहाँ छोड़ा था, वहीं से शुरू'); } return;
   }
   if (P) {
@@ -314,4 +325,4 @@ let yT = 2; const begin = async (m, P) => { audio(); $('st').hidden = true; $('h
 const aage = PG.p || PG.m > 0, naya = () => { PG.m = 0; PG.p = null; save(); begin(0); }, wahi = () => { const P = PG.p; begin(P ? P.m : PG.m, P); };
 $('go').onclick = aage ? wahi : naya; $('rz').onclick = naya; if (aage) { $('rz').hidden = false; $('rz').textContent = 'शुरू से खेलो'; }
 W.city.updateMatrixWorld(true); tick(.016); R.compile(scene, cam); R.render(scene, cam); fade(0); $('go').disabled = false; $('go').textContent = aage ? `आगे खेलो (मिशन ${(PG.p ? PG.p.m : PG.m) + 1})` : PG.done ? 'फिर से शुरू करो' : 'यात्रा शुरू करो'; requestAnimationFrame(frame);
-window.__rk = { LV, lock: () => lock, PG, T, W, cam, look, R, scene, tick, bol: () => !!bs, begin, start, me: () => me, st: () => ({ mode, mi, tasks, hot: hot?.id, near: near2?.id, clock, pankh, kn, info: R.info.render }), act: doAct, tap: () => dRes?.tap(), choose: k => $('op').children[k]?.click(), set: (x, y) => { jx = x; jy = y; }, yaw: v => v === undefined ? yaw : (yaw = v), route, skip: () => { skip = true; }, walls, tgt: () => tgt };
+window.__rk = { LV, khel: () => { const f = khelF; khelF = null; f?.(); }, mode: () => mode, SV,  lock: () => lock, PG, T, W, cam, look, R, scene, tick, bol: () => !!bs, begin, start, me: () => me, st: () => ({ mode, mi, tasks, hot: hot?.id, near: near2?.id, clock, pankh, kn, info: R.info.render }), act: doAct, tap: () => dRes?.tap(), choose: k => $('op').children[k]?.click(), set: (x, y) => { jx = x; jy = y; }, yaw: v => v === undefined ? yaw : (yaw = v), route, skip: () => { skip = true; }, walls, tgt: () => tgt };

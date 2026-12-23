@@ -1,6 +1,7 @@
 // राम कथा, लेवल 2 की जगहें: ऋष्यशृंग मुनि का वन-आश्रम, राजमहल के सामने यज्ञशाला, अग्नि और दिव्य पुरुष
 import { T, M, Build, part, box, cyl, ball, ring, rock, lathe, plane, rnd, pick, smooth, clamp } from './kit.js';
 import { person } from './people.js';
+import { janwar } from './janwar.js';
 import { walls, C, HALL, tree, jhaad, mala, deep, kalash, ground } from './ayodhya.js';
 
 export const VAN = 800, KUND = [0, -42];
@@ -85,7 +86,7 @@ export const makeYagya = (scene, W, flame, hi) => {
   const RAJA = { skin: '#c98a5a', dhoti: '#f4c23a', border: C.red, sash: C.red, crown: 1, beard: .75, hair: '#3a2a20', mooch: 1, tilak: '#c3141c', gem: 1, shoe: C.gold };
   Y.rajaV = add(RAJA, VAN + 1.5, -33.9, Math.PI + .3, van, 0, 1.06);
   // हिरन
-  Y.hiran = [[-11, 25.5, 2.2, 1], [-5.5, 6.5, -1.2, 0], [10.2, -4.5, -2, 1], [5.2, -26.8, -1.8, 0], [-5.2, -26.6, 1.4, 0]].map(([x, z, r, s], i) => { const h = hiran({ sing: s }); h.scale.setScalar(s ? 1.15 : .95); h.position.set(VAN + x, 0, z); h.rotation.y = r; van.add(h); tick.push((t, dt, me) => { if (!van.visible) return; const n = me && Math.hypot(me.x - h.position.x, me.z - h.position.z) < 4.5; h.hd.rotation.x += ((n ? -.05 : Math.sin(t * .5 + i * 2) > .1 ? 1.15 : 0) - h.hd.rotation.x) * Math.min(1, dt * 2.5); h.hd.rotation.y = n ? Math.sin(t * 1.4 + i) * .25 : Math.sin(t * .7 + i) * .15; }); return h; });
+  Y.hiran = [[-11, 25.5, 2.2, 1], [-5.5, 6.5, -1.2, 0], [10.2, -4.5, -2, 1], [5.2, -26.8, -1.8, 0], [-5.2, -26.6, 1.4, 0]].map(([x, z, r, s], i) => { const h = hiran({ sing: s }); h.scale.setScalar(s ? 1.15 : .95); h.position.set(VAN + x, 0, z); h.rotation.y = r; van.add(h); janwar(s ? 'hiran' : 'hirani', van, VAN + x, 0, z, r, { purana: [h], s: s ? 1 : .95, chare: .9 }); tick.push((t, dt, me) => { if (!van.visible) return; const n = me && Math.hypot(me.x - h.position.x, me.z - h.position.z) < 4.5; h.hd.rotation.x += ((n ? -.05 : Math.sin(t * .5 + i * 2) > .1 ? 1.15 : 0) - h.hd.rotation.x) * Math.min(1, dt * 2.5); h.hd.rotation.y = n ? Math.sin(t * 1.4 + i) * .25 : Math.sin(t * .7 + i) * .15; }); return h; });
 
   // ---------- यज्ञशाला ----------
   const ms = W.mandap = new T.Group(); W.city.add(ms); const m = new Build(1e6), [KX, KZ] = KUND, H = 4.7, R = 4.35; m.M = new T.Matrix4().makeTranslation(KX, 0, KZ);

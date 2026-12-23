@@ -104,6 +104,11 @@ export const animate = (g, T0, dt, speed = 0) => {
   if (g.pose === 'reach') { L = [-1.3, 0, -.25]; R = L; }
   if (g.pose === 'patra') { L = [-.72, -.12, -.95]; R = L; }
   if (g.pose === 'wave') { R = [-.4, 1.9 + Math.sin(t * 7) * .25, -.5]; }
+  if (g.pose === 'godi') { L = [-.62, -.1, -1.35]; R = L; }
+  if (g.pose === 'nach') { L = [-2.5 + Math.sin(t * 5) * .3, .35, -.7]; R = [-2.5 - Math.sin(t * 5) * .3, .35, -.7]; g.body.position.y += Math.abs(Math.sin(t * 5)) * .04; }
+  if (g.pose === 'dhol') { L = [-.55, .15, -.9 + Math.sin(t * 10) * .3]; R = [-.55, .15, -.9 - Math.sin(t * 10) * .3]; }
+  if (g.pose === 'shehnai') { L = [-1, -.2, -1.35]; R = L; }
+  if (g.pose === 'phenk') { L = [-1.9 + Math.sin(t * 6) * .8, .1, -.5]; R = L; }
   const J = g.pose === 'namaste' ? namaste(g) : null; let far = 0;
   [L, R].forEach((v, i) => { const a = g.a[i], s = i ? 1 : -1, [A, F] = J ? J.rot[i] : [[v[0], 0, s * v[1]], [v[2], 0, 0]]; 'xyz'.split('').forEach((k, n) => { mix(a.rotation, k, A[n], q); mix(a.f.rotation, k, F[n], q); far = Math.max(far, Math.abs(a.rotation[k] - A[n]), Math.abs(a.f.rotation[k] - F[n])); }); });
   if (g.jod) g.jod.hath.visible = !!J && far < .22;
