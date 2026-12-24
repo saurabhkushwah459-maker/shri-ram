@@ -24,8 +24,28 @@ export const awaazBana = D0 => {
     lomdi: () => bar(3, .26, a => sur(620, 430, .16, { type: 'sawtooth', v: .18, at: a, lp: 1800, mid: 760 })), kathfodwa: () => bar(12, .06, a => { shor(1500, .035, { v: .5, at: a, q: 2 }); sur(420, 260, .04, { type: 'square', v: .09, at: a, lp: 1300 }); }), tendua: () => bar(4, .3, a => { sur(120, 88, .24, { type: 'sawtooth', v: .28, at: a, lp: 560, kamp: 30 }); shor(420, .2, { v: .16, at: a }); }), bagh: () => { sur(95, 58, 1.5, { type: 'sawtooth', v: .42, lp: 480, mid: 150, up: .18, kamp: 23, kg: .22 }); shor(330, 1.2, { v: .3, q: .7 }); }, hans: () => bar(2, .32, a => sur(470, 400, .24, { type: 'sawtooth', v: .15, at: a, lp: 1500, mid: 560 })),
     sambar: () => sur(520, 330, .34, { type: 'sawtooth', v: .26, lp: 1500, mid: 760 }), neelgai: () => sur(190, 140, .5, { type: 'sawtooth', v: .2, lp: 700 }), ghoda: () => sur(900, 420, 1, { type: 'sawtooth', v: .15, lp: 2600, mid: 1250, kamp: 16, kg: .1 }), ajgar: () => shor(5200, 1.2, { v: .16, q: .6 }), khargosh: () => bar(2, .16, a => sur(170, 90, .08, { v: .22, at: a })), titli: () => bar(3, .1, (a, i) => sur(1800 + i * 300, 2000 + i * 300, .1, { v: .04, at: a })), makdi: () => bar(4, .09, a => shor(4200, .03, { v: .07, at: a }))
   }; jvAw.hirani = jvAw.chital = jvAw.hiran;
+  // iPhone सिर्फ़ उसी <audio> को बजने देता है जो छूने के तुरंत बाद चले। इसलिए बोल भी WebAudio से बजते हैं: एक बार छूने के बाद वो कभी नहीं रुकता
+  try { navigator.audioSession.type = 'playback'; } catch { }
+  const chalta = () => { AC(); return ac?.state === 'running'; };
   const bolRok = () => { const b = bolta; bolta = null; b?.rok(); };
-  const bolo = (f, bin) => new Promise(ok => { bolRok(); if (!S0.bol || !f) { const t = setTimeout(() => { bolta = null; ok(); }, bin ? 0 : 2600); bolta = { rok: () => { clearTimeout(t); ok(); } }; return; } const a = new Audio('v/' + f + '.mp3'); a.volume = S0.bol; let ho = 0; const z = () => { if (ho) return; ho = 1; if (bolta?.a === a) bolta = null; volR(); ok(); }; bolta = { a, rok: () => { a.pause(); z(); } }; volR(); a.onended = a.onerror = z; a.play().catch(() => setTimeout(z, 2600)); });
-  addEventListener('visibilitychange', () => { volR(); if (document.hidden) bolta?.a?.pause(); else { AC(); bolta?.a?.play().catch(() => { }); } }); addEventListener('pointerdown', () => { if (chalu) AC(); }, true);
-  return { sur, shor, dhun, jvAw, bolo, bolRok, bg, aw, volR, S0 };
+  const bolo = (f, bin) => new Promise(ok => {
+    bolRok(); if (!S0.bol || !f) { const t = setTimeout(() => { bolta = null; ok(); }, bin ? 0 : 2600); bolta = { rok: () => { clearTimeout(t); ok(); } }; return; }
+    let ho = 0, sr = null, el = null, tm = 0; const me = { f, rok: () => z() };
+    const z = () => { if (ho) return; ho = 1; clearInterval(tm); if (sr) { sr.onended = null; try { sr.stop(); } catch { } } if (el) { el.onended = el.onerror = null; el.pause(); } if (bolta === me) bolta = null; volR(); ok(); };
+    bolta = me;
+    // WebAudio न चले (पुराना browser या file न खुले) तो सीधा <audio>, और वो भी न चले तो पढ़ने भर का समय
+    const seedha = () => { if (ho) return; el = new Audio('v/' + f + '.mp3'); el.volume = S0.bol; el.onended = z; el.onerror = () => setTimeout(z, bin ? 0 : 2600); el.play().catch(() => setTimeout(z, bin ? 0 : 2600)); };
+    (async () => { try {
+      const r = await fetch('v/' + f + '.mp3'); if (!r.ok) throw 0; const a = await r.arrayBuffer(); if (ho) return;
+      for (let i = 0; !chalta() && i < 8; i++) await new Promise(r => setTimeout(r, 60)); if (ho) return; if (ac?.state !== 'running') return seedha();
+      const b = await new Promise((y, n) => ac.decodeAudioData(a, y, n)); if (ho) return;
+      const g = ac.createGain(); g.gain.value = S0.bol; sr = ac.createBufferSource(); sr.buffer = b; sr.connect(g).connect(ac.destination); sr.onended = z; const t0 = ac.currentTime; sr.start(); me.g = g; volR(); let ruka = 0;
+      tm = setInterval(() => { if (ac.currentTime - t0 > b.duration + .4) z(); else if (ac.state !== 'running' && !document.hidden && ++ruka > 12) z(); }, 300);
+    } catch { seedha(); } })(); });
+  const bolta_h = () => bolta?.f || '';
+  // अगले बोल पहले से उतार लो, ताकि बोलने में देर न हो
+  const laao = async L => { for (const f of L) { try { await (await fetch('v/' + f + '.mp3')).arrayBuffer(); } catch { } await new Promise(r => setTimeout(r, 60)); } };
+  addEventListener('visibilitychange', () => { volR(); if (!ac) return; if (document.hidden) ac.suspend(); else AC(); });
+  for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => AC(), true);
+  return { sur, shor, dhun, jvAw, bolo, bolRok, bolta_h, laao, chalta, bg, aw, volR, S0 };
 };
