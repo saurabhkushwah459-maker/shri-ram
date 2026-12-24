@@ -1,0 +1,45 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><script>if(parent===window)location.replace('../?vanvas=')</script><title>वनवास एडवेंचर</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:"Yatra One";src:url(../sitakhoj/s/yatra.woff2) format("woff2");font-display:swap}
+:root{--k:#4a2410;--g:#ffc24a;--c:#fff6df;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1d4a22;color:var(--c);font:600 17px/1.45 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+h1,h2,.y{font-family:"Yatra One",Mukta,"Noto Sans Devanagari",sans-serif;font-weight:400;line-height:1.25;text-wrap:balance}
+#hud{position:fixed;left:10px;right:10px;top:calc(var(--st) + 10px);display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.pat{background:#4a2410d9;border:2px solid var(--g);border-radius:16px;padding:6px 13px;font-size:17px;pointer-events:auto}
+#lak{flex:1;min-width:0;max-width:430px;line-height:1.3}#phl{white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:center;margin-left:auto}
+#phl svg{width:20px}.gol{width:46px;height:46px;flex:none;display:grid;place-items:center;padding:0;border-radius:15px}.gol svg{width:25px}
+#door{position:fixed;right:14px;top:calc(var(--st) + 68px);background:#1f6d3ae6;border:2px solid var(--g);border-radius:16px;padding:8px 13px;display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.2;text-align:left}#door svg{width:26px;flex:none}#door.on{background:#ffc24a;color:#3b1a08}
+#pad{position:fixed;left:16px;bottom:calc(var(--sb) + 20px);width:178px;height:178px}
+#pad i{position:absolute;width:60px;height:60px;border-radius:19px;background:#4a2410c4;border:3px solid var(--g);display:grid;place-items:center}#pad i.on{background:#d8381c}#pad svg{width:30px}
+#pad i:nth-child(1){left:59px;top:0}#pad i:nth-child(2){left:118px;top:59px}#pad i:nth-child(3){left:59px;top:118px}#pad i:nth-child(4){left:0;top:59px}
+#kud{position:fixed;right:22px;bottom:calc(var(--sb) + 34px);width:98px;height:98px;border-radius:50%;background:#d8381ce8;border:4px solid var(--g);font:400 25px "Yatra One",sans-serif}#kud:active{background:#a8240e}
+#bol{position:fixed;left:50%;bottom:calc(var(--sb) + 34px);transform:translateX(-50%);width:min(94vw,560px);background:#fff6dff5;color:#3b1a08;border:3px solid var(--g);border-radius:20px;padding:11px 16px 12px;text-align:left;font-size:18px}
+#bol b{display:block;color:#a8300f;font:400 19px "Yatra One",sans-serif}#bol small{position:absolute;right:14px;top:12px;font-size:13px;color:#7a4a22}
+#tir{position:fixed;width:52px;height:52px;margin:-26px;pointer-events:none;filter:drop-shadow(0 2px 3px #0006)}
+.nam{position:fixed;transform:translate(-50%,-100%);background:#4a2410e8;border:2px solid var(--g);border-radius:12px;padding:3px 11px;font-size:15px;white-space:nowrap;pointer-events:none}
+#ov{position:fixed;inset:0;background:#10240fb8;display:grid;place-items:center;padding:14px;overflow:auto;touch-action:pan-y}
+.card{width:min(100%,430px);background:#fff6df;color:#3b1a08;border:4px solid var(--g);border-radius:26px;overflow:hidden;text-align:center;box-shadow:0 10px 40px #0007}
+.card .ph{height:min(38vh,270px);background:#cfe3b0 center/cover no-repeat;position:relative}.card .ph img{width:100%;height:100%;object-fit:cover;display:block}.card .ph em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#3b5a2a;padding:20px}
+.card .a{padding:12px 18px 18px}.card h2{font-size:30px;color:#a8300f}.card .s{font-size:14.500px;color:#6d4a2c}.card ul{list-style:none;padding:0;margin:10px 0 12px;text-align:left;display:grid;gap:7px}.card li{background:#ffe9b8;border-radius:12px;padding:7px 12px;font-size:16.500px;line-height:1.35}
+.card .cr{font-size:11.500px;color:#7d6248;margin-top:9px;display:block}.card .cr a{color:inherit}
+.bt{display:block;width:100%;background:linear-gradient(#f0772a,#d8481a);color:#fff;border-radius:16px;padding:12px;font:400 21px "Yatra One",sans-serif;margin-top:9px}.bt.h{background:#fff;color:#a8300f;border:2px solid #e0a63c}.bt:disabled{opacity:1}
+.op{display:block;width:100%;background:#fff;border:3px solid #e8c070;border-radius:15px;padding:12px;margin-top:9px;font-size:19px}.op.s{background:#2f9a4a;border-color:#1f7a36;color:#fff}.op.g{background:#e0482c;border-color:#b0301a;color:#fff}
+.tr{display:flex;justify-content:center;gap:6px;margin:8px 0}.tr svg{width:58px}
+#khel{position:fixed;left:50%;bottom:calc(var(--sb) + 26px);transform:translateX(-50%);text-align:center;width:min(92vw,420px)}#khel p{background:#4a2410e6;border:2px solid var(--g);border-radius:15px;padding:8px 14px;margin-bottom:10px;font-size:18px}#khel button{background:#d8381c;border:4px solid var(--g);border-radius:22px;padding:13px 44px;font:400 27px "Yatra One",sans-serif}
+#lod{position:fixed;inset:0;background:radial-gradient(#2f7a34,#123a18);display:grid;place-content:center;text-align:center;gap:14px;padding:24px}#lod h1{font-size:42px;color:var(--g)}#lod div{width:min(70vw,300px);height:16px;border-radius:9px;background:#0005;border:2px solid var(--g);overflow:hidden;margin:auto}#lod div i{display:block;height:100%;width:4%;background:var(--g)}
+@media(max-height:520px){#pad{transform:scale(.84);transform-origin:0 100%;bottom:calc(var(--sb) + 10px)}#kud{bottom:calc(var(--sb) + 18px);width:88px;height:88px}#bol{bottom:calc(var(--sb) + 14px);width:min(54vw,520px);font-size:16.500px}.card{display:flex;width:min(100%,760px);max-height:94vh}.card .ph{flex:0 0 42%;height:auto;min-height:260px}.card .a{flex:1;overflow:auto;padding:10px 16px}.card h2{font-size:25px}.card ul{margin:6px 0;gap:5px}.bt{font-size:18px;padding:9px}.op{padding:8px;font-size:17px;margin-top:6px}.tr svg{width:44px}#khel{bottom:calc(var(--sb) + 12px)}}
+body.dur #pad,body.dur #kud{opacity:0}
+.do{display:grid;gap:0 10px}@media(max-height:520px){.do{grid-template-columns:1fr 1fr}.fin li{padding:4px 12px}}
+@media(max-width:430px){.ch{display:none}#lak{font-size:15px}.pat{font-size:15.500px;padding:6px 10px}.gol{padding:0;width:42px;height:42px}#hud{gap:6px}}
+</style></head><body><canvas id="c"></canvas>
+<div id="hud" hidden><div class="pat" id="lak"></div><div class="pat" id="phl"></div><button class="pat gol" id="aw" aria-label="आवाज़"></button><button class="pat gol" id="band" aria-label="गेम से बाहर"><svg viewBox="0 0 24 24" stroke="#fff6df" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<button id="door" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M8 10.500h5M10.500 8v5"/></svg><span>दबाकर रखो<br>पूरा जंगल देखो</span></button>
+<div id="pad" hidden><i><svg viewBox="0 0 24 24"><path d="M12 5l8 12H4z" fill="#fff6df"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M19 12L7 4v16z" fill="#fff6df"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M12 19l8-12H4z" fill="#fff6df"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M5 12l12-8v16z" fill="#fff6df"/></svg></i></div>
+<button id="kud" hidden>कूदो</button><svg id="tir" viewBox="0 0 24 24" hidden><circle cx="12" cy="12" r="11" fill="#d8381c" stroke="#ffc24a" stroke-width="1.500"/><path d="M18 12l-8-5v10z" fill="#fff6df"/></svg>
+<div id="nm"></div><button id="bol" hidden></button><div id="khel" hidden></div><div id="ov" hidden></div>
+<div id="lod"><h1>वनवास एडवेंचर</h1><p id="lp">जंगल तैयार हो रहा है</p><div><i></i></div></div>
+<script type="module" src="main.js"></script></body></html>
