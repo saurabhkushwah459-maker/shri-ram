@@ -226,3 +226,16 @@ html.gr{background:#1c0703;overflow:hidden}html.gr body{position:fixed;left:0;to
 @media(max-height:700px){#gb.dqk .dqs{min-height:112px}#gb.dqk .dqq{gap:9px}.dqo{gap:7px}.dqo button{min-height:50px}}
 .quizc{height:290px}.quizc .kt b{font-size:38px}.quizc .dqb{display:block;width:100%;margin:4px 0}
 .quizc .dqb span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#f47b0b,#ffd676)}
+/* ---------- राम जी का सफ़र (login page) ---------- */
+#login.sf{background:#2a0803;overscroll-behavior:none}
+.sfr{position:relative}.sft{position:sticky;top:0;height:var(--sfh,100vh);overflow:hidden;background:#f9b750}.sft canvas{border-radius:0;touch-action:auto;position:absolute;inset:0;width:100%;height:100%}
+.sfb{position:absolute;inset:calc(var(--sfh,100vh)*.085) 20px auto;text-align:center;color:#6b1409;visibility:hidden;pointer-events:none}.sfb h2{font-size:clamp(36px,calc(11.2*var(--vw)),72px);line-height:1.16;text-wrap:balance}.sfb p{font-size:19px;font-weight:500;margin-top:6px}.sfb i{font-style:normal;display:inline-block}
+.sfb.neel{color:#0c3563}.sfb.ujla{color:#fff4d6;text-shadow:0 2px 14px #1b0603cc,0 1px 3px #1b0603}
+.sfs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;color:#fff4d6;font-size:18px;font-weight:700;white-space:nowrap;text-shadow:0 1px 6px #1b0603}.sfs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:sfs 1.6s ease-in-out infinite}@keyframes sfs{50%{transform:translateY(6px)}}
+.sfn{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));margin:auto;width:min(calc(100% - 32px),480px);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#login.sf form{margin-top:calc(var(--sfh,100vh)*-.66);z-index:2;box-shadow:0 -10px 40px #1b060380}
+#login.sf form::before{content:"";position:absolute;left:14px;right:14px;top:-7px;height:38px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='38'%3E%3Cpath d='M24 12q-8 11 0 25q8-14 0-25z' fill='%231d6a47'/%3E%3Cpath d='M24 14v20' stroke='%23144d33'/%3E%3Cg fill='%23f47b0b'%3E%3Ccircle cx='4' cy='9' r='7'/%3E%3Ccircle cx='24' cy='9' r='7'/%3E%3Ccircle cx='44' cy='9' r='7'/%3E%3C/g%3E%3Cg fill='%23ffc24a'%3E%3Ccircle cx='14' cy='10' r='6.500'/%3E%3Ccircle cx='34' cy='10' r='6.500'/%3E%3C/g%3E%3Cg fill='%23c9560299'%3E%3Ccircle cx='4' cy='9' r='3'/%3E%3Ccircle cx='24' cy='9' r='3'/%3E%3Ccircle cx='44' cy='9' r='3'/%3E%3Ccircle cx='14' cy='10' r='2.500'/%3E%3Ccircle cx='34' cy='10' r='2.500'/%3E%3C/g%3E%3C/svg%3E") 50% 0/48px 38px round no-repeat;background-repeat:round no-repeat}
+#login.sf form{padding-top:44px}
+@media(min-width:700px){.sfb h2{font-size:64px}.sfb p{font-size:22px}}
+@media(max-height:480px){.sfs{bottom:78px}.sfb h2{font-size:32px}}
+@media(min-width:900px) and (orientation:landscape){#login.sf form{margin-right:5vw}}
