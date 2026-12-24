@@ -77,4 +77,8 @@ svg.h,.ta .h{fill:#ffc02c;stroke:#a86a08}.ta{display:flex;justify-content:center
 <div id="nm"></div><button id="bol" hidden></button><div id="khel" hidden></div><div id="ov" hidden></div>
 <div id="naksha" hidden></div>
 <div id="lod" hidden><h1>वनवास एडवेंचर</h1><p id="lp">जंगल तैयार हो रहा है</p><div><i></i></div></div>
-<script type="module" src="main.js"></script></body></html>
+<script type="module">
+let gl;try{gl=document.createElement('canvas').getContext('webgl2')}catch{}
+if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();import('./main.js').catch(e=>{console.error(e);const l=document.querySelector('#lod');l.hidden=false;document.querySelector('#lp').innerHTML='गेम पूरा नहीं खुला। Internet देखकर <button class="bt" onclick="location.reload()">फिर कोशिश करो</button>'})}
+else import('./khaka.js').then(({naksha,D0})=>{D0.sab=1;const o=document.querySelector('#ov'),bol=()=>{o.hidden=false;o.innerHTML='<div class="card"><div class="a"><h2 class="y">इस browser में 3D बंद है</h2><p>लेवल खेलने के लिए app को Chrome में खोलो, या phone का Chrome update करो। जंगल ज्ञान की किताब यहाँ भी पढ़ सकते हो।</p><button class="bt" id="thik">ठीक है</button></div></div>';document.querySelector('#thik').onclick=()=>{o.hidden=true;o.innerHTML=''}},kholo=()=>naksha(()=>{},k=>k==='bahar'?parent.postMessage({vk:'close'},'*'):bol()).then(()=>{const n=document.querySelector('#naksha');n.classList.remove('and');kholo();bol()});kholo();bol()});
+</script></body></html>
