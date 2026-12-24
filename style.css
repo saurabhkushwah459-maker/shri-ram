@@ -227,9 +227,10 @@ html.gr{background:#1c0703;overflow:hidden}html.gr body{position:fixed;left:0;to
 .quizc{height:290px}.quizc .kt b{font-size:38px}.quizc .dqb{display:block;width:100%;margin:4px 0}
 .quizc .dqb span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#f47b0b,#ffd676)}
 /* ---------- राम जी का सफ़र (login page) ---------- */
+html:has(#login.sf:not([hidden])),body:has(#login.sf:not([hidden])){background:var(--sfbg,#2a0803);transition:background .25s}body:has(#login.sf:not([hidden]))>:is(#v,#nav,#gho){visibility:hidden}
 #login.sf{background:#2a0803;overscroll-behavior:none}
 .sfr{position:relative}.sft{position:sticky;top:0;height:var(--sfh,100vh);overflow:hidden;background:#f9b750}.sft canvas{border-radius:0;touch-action:auto;position:absolute;inset:0;width:100%;height:100%}
-.sfb{position:absolute;inset:calc(var(--sfh,100vh)*.085) 20px auto;text-align:center;color:#6b1409;visibility:hidden;pointer-events:none}.sfb h2{font-size:clamp(36px,calc(11.2*var(--vw)),72px);line-height:1.16;text-wrap:balance}.sfb p{font-size:19px;font-weight:500;margin-top:6px}.sfb i{font-style:normal;display:inline-block}
+.sfb{position:absolute;inset:calc(var(--sfh,100vh)*.085) 20px auto;text-align:center;color:#6b1409;visibility:hidden;pointer-events:none}.sfb h2{font-size:clamp(30px,calc(9.7*var(--vw)),72px);line-height:1.16;text-wrap:balance}.sfb p{font-size:19px;font-weight:500;margin-top:6px}.sfb i{font-style:normal;display:inline-block}
 .sfb.neel{color:#0c3563}.sfb.ujla{color:#fff4d6;text-shadow:0 2px 14px #1b0603cc,0 1px 3px #1b0603}
 .sfs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;color:#fff4d6;font-size:18px;font-weight:700;white-space:nowrap;text-shadow:0 1px 6px #1b0603}.sfs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:sfs 1.6s ease-in-out infinite}@keyframes sfs{50%{transform:translateY(6px)}}
 .sfn{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));margin:auto;width:min(calc(100% - 32px),480px);display:grid;grid-template-columns:1fr 1fr;gap:10px}
