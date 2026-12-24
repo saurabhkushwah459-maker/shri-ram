@@ -2,13 +2,13 @@
 // एक ही ढाँचा: चलना, दौड़ना, कूदना, बैठना, प्रणाम, आशीर्वाद
 import { T, clamp } from './kit.js';
 
-const V = (x, y, z) => new T.Vector3(x, y, z), DEG = Math.PI / 180, maal = {}, NAP = { divya: 1, bachcha: 1.5 }, NAAP = n => NAP[n] || (maal[n]?.haath ? 1.07 : 1), UTAR = [0, .74, .42];
+const V = (x, y, z) => new T.Vector3(x, y, z), DEG = Math.PI / 180, maal = {}, NAP = { divya: 1, bachcha: 1.5 }, NAAP = n => NAP[n.split('~')[0]] || (maal[n]?.haath ? 1.07 : 1), UTAR = [0, .74, .42];
 
 // file उतारना: न उतरे तो false, तब पुराना किरदार ही चलता रहेगा
 export const murtiLoad = naam => (maal[naam] ??= (async () => {
   try {
     const get = async (f, k) => { const r = await fetch(f); if (!r.ok) throw 0; return r[k](); };
-    const [bin, blob] = await Promise.all([get(naam + '.bin', 'arrayBuffer'), get(naam + '.jpg', 'blob')]);
+    const [bin, blob] = await Promise.all([get(naam.split('~')[0] + '.bin', 'arrayBuffer'), get(naam.split('~').at(-1) + '.jpg', 'blob')]);
     const jl = new Uint32Array(bin, 0, 1)[0], { nv, n: [nl, nu, nd], d: door, h, u: seatY, p: hp, e: aankh } = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 4, jl))); let o = 4 + jl; const cut = (A, n) => { const a = new A(bin, o, n); o += a.byteLength; return a; };
     const p = Float32Array.from(cut(Int16Array, nv * 3), v => v / 8192), uv = cut(Uint16Array, nv * 2), n = cut(Int8Array, nv * 3), si = cut(Uint8Array, nv * 4), sw = cut(Uint8Array, nv * 4); o += o % 2;
     // तीन की जगह चार byte, ताकि हर phone का GPU सीधे पढ़ ले
@@ -62,12 +62,12 @@ export const murti = (naam, baith = 0) => {
   const s = new T.SkinnedMesh(baith === 1 ? K.b : K.g, K.m); s.castShadow = s.receiveShadow = true; s.frustumCulled = false; root.add(s); root.updateMatrixWorld(true);
   s.bind(new T.Skeleton(bones, K.h.map(([, , p]) => new T.Matrix4().makeTranslation(-p[0], -p[1], -p[2]))), new T.Matrix4());
   const nap = NAAP(naam), utar = baith === 1 && K.u ? K.u * nap : UTAR[baith]; root.scale.setScalar(nap); root.position.y = -utar; s.pas = 1; g.add(root);
-  return Object.assign(g, { B, hip: B.hips.position.clone(), jod: K.jod, baith, pose: '', mv: 0, air: 0, ph: 0, t: Math.random() * 6, o: {}, chalo, haath: K.haath, naari: K.haath && !K.u, mukh: K.e ? K.e * nap - utar : 0, door: v => { if (!K.g2 || s.pas === !v) return; s.pas = !v; s.geometry = v ? (baith === 1 ? K.b2 : K.g2) : (baith === 1 ? K.b : K.g); } });
+  return Object.assign(g, { B, hip: B.hips.position.clone(), jod: K.jod, baith, pose: '', mv: 0, air: 0, ph: 0, t: Math.random() * 6, o: {}, chalo, haath: K.haath, H: K.h, naari: K.haath && !K.u, mukh: K.e ? K.e * nap - utar : 0, door: v => { if (!K.g2 || s.pas === !v) return; s.pas = !v; s.geometry = v ? (baith === 1 ? K.b2 : K.g2) : (baith === 1 ? K.b : K.g); } });
 };
 // गेम में पहले से खड़े इंसान को नया रूप देना: उसकी जगह, pose और हाथ की चीज़ें वही रहती हैं
 // आँखों की ऊँचाई: बातचीत का camera इसी पर टिकता है
 export const aankhY = o => o.naya?.mukh || 1.64 - (o.sit || 0);
-export const pehno = (p, naam) => { if (!p || p.naya || !murtiHai(naam)) return; for (const c of p.children) if (c !== p.patra) c.visible = false; p.naya = murti(naam, p.o.seat || 0); p.add(p.naya); if (p.o.spear) bhala(p.naya); };
+export const pehno = (p, naam) => { if (!p || p.naya || !murtiHai(naam)) return; for (const c of p.children) if (c !== p.patra) c.visible = false; p.naya = murti(naam, p.o.seat || 0); p.add(p.naya); if (p.o.spear) bhala(p.naya); p.o.saj?.(p.naya); };
 // सैनिक का भाला: ज़मीन पर टिका, दाएँ हाथ की मुट्ठी में
 const bhala = g => { const b = new T.Group(), m = (geo, c, y, me) => { const x = new T.Mesh(geo, new T.MeshStandardMaterial({ color: c, metalness: me, roughness: .5 })); x.position.y = y; x.castShadow = true; b.add(x); }; m(new T.CylinderGeometry(.015, .017, 2.1, 7), '#6b3a16', 1.05, 0); m(new T.ConeGeometry(.042, .27, 4).scale(1, 1, .4), '#dfe3e8', 2.22, .5); m(new T.SphereGeometry(.03, 8, 6), '#f0b23a', 2.09, .6); g.add(b); g.bhala = b; };
 
@@ -95,12 +95,16 @@ function chalo(g, dt, speed) {
     else if (g.pose === 'dhol') { U = [-.42, 0, s * .22]; F = -1.02 + si(t * 10.4 + (s > 0 ? 0 : 3.14)) * .3; }
     else if (g.pose === 'shehnai') { U = [-.72, 0, -s * .24]; F = -1.75 + si(t * 3 + s) * .03; }
     else if (g.pose === 'phenk') { U = [-1.55 - Math.max(0, si(t * 7)) * 1.05, 0, s * .12]; F = -.55; }
+    else if (g.pose === 'dhanush') { U = s > 0 ? [-1.5, 0, .12] : [-1.42, -.5, -.35]; F = s > 0 ? -.06 : -1.9; }
+    else if (g.pose === 'dar') { U = [-2.2 + si(t * 9 + s) * .12, 0, -s * .3]; F = -1.5; }
+    else if (g.pose === 'hamla') { const q = (t * .55 + (s > 0 ? .5 : 0)) % 1; U = [-2.7 + Math.max(0, q - .6) * 5, 0, s * .3]; F = -.5; }
+    if (g.danda && s < 0 && g.pose !== 'bless') { U = [-.42, 0, -.16]; F = -1.02; }
     if (bh) { U = [-.42, 0, -.16]; F = -1.02; }
     // उँगलियाँ: आराम में ढीली, दौड़ते समय मुट्ठी, आशीर्वाद में सीधी
     if (g.haath) { const m = bh ? 1.25 : g.pose === 'bless' && s < 0 || g.pose === 'wave' && s < 0 ? .04 : g.pose === 'reach' || g.pose === 'patra' || g.pose === 'godi' ? .3 : g.pose === 'dhol' || g.pose === 'shehnai' ? .9 : .22 + .62 * r + .1 * w; mud(B['ung' + c], 0, 0, -s * m, k); mud(B['por' + c], 0, 0, -s * m * 1.15, k); const up = g.pose === 'bless' && s < 0; mud(B['hath' + c], up ? -.35 : 0, up ? -1.35 : g.pose === 'patra' || g.pose === 'godi' ? s * 1.1 : bt && (g.pose === 'lap' || !g.pose) ? s * 1.35 : 0, 0, k); }
     mud(B['uarm' + c], ...U, k); mud(B['farm' + c], F, 0, 0, k);
   });
-  if (g.bhala) { const h = B.hathR.getWorldPosition(_w); g.worldToLocal(h); g.bhala.position.set(h.x + .01, 0, h.z + .055); }
+  const dnd = g.bhala || g.danda; if (dnd) { const h = B.hathR.getWorldPosition(_w); g.worldToLocal(h); dnd.position.set(h.x + .01, 0, h.z + .055); }
   const a = g.ph, nm = g.pose === 'namaste', bol = g.pose === 'talk'; mud(B.hips, (2 + 8 * r) * w * DEG, 4 * w * si(a) * DEG, 1.4 * w * Math.cos(a) * DEG, k); mud(B.spine, ((1 + 3 * r) * w + (nm ? 5 : .8 * si(t * 1.7))) * DEG, -7 * w * si(a) * DEG, -1.6 * w * Math.cos(a) * DEG, k);
   mud(B.head, (nm ? 12 : bol ? 3 * si(t * 3) : -(2 + 6 * r) * w) * DEG, (w > .2 ? 3 * si(a) : si(t * .5) * (bol ? 4 : 9)) * DEG, 0, Math.min(1, dt * 7)); mud(B.bag, 5 * w * si(2 * a + .6) * DEG, 0, 2 * w * si(a) * DEG, k);
   if (g.pose === 'nach') { const q = si(t * 5.2); mud(B.hips, 0, si(t * 2.6) * .22, q * .09, k); mud(B.spine, .03, 0, -q * .12, k); ['L', 'R'].forEach((c, i) => { const l = Math.max(0, i ? q : -q) * (g.naari ? .45 : 1); mud(B['thigh' + c], -.5 * l, 0, 0, k); mud(B['shin' + c], .85 * l, 0, 0, k); }); }
