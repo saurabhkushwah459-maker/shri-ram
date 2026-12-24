@@ -1,6 +1,6 @@
 // वनवास एडवेंचर: तिरछे view वाला बड़ा जंगल। ये vanvas/ folder में है और app के अंदर एक frame में खुलता है। सितारे S.rk में v1 से v10 नाम से।
 DATA.ptsName.vanvas='वनवास एडवेंचर: हर लेवल';
-{const m=GM2.find(x=>x[0]==='vanvas');m[1]='वनवास एडवेंचर';m[2]='10 लेवल, 10 नए जंगल';m[3]='vanvas/a/t1.jpg';m[4]='p-trio.webp';G2.vanvas.n=10;GM2.splice(GM2.indexOf(m),1);GM2.unshift(m)}
+{const m=GM2.find(x=>x[0]==='vanvas');m[1]='वनवास एडवेंचर';m[2]='10 लेवल, 10 नए जंगल';m[3]='vanvas/a/t1.jpg?2';m[4]='p-trio.webp';G2.vanvas.n=10;GM2.splice(GM2.indexOf(m),1);GM2.unshift(m)}
 GAMES.vanvas=()=>{window.kathaOn=true;hush();quiet();bgmStop();$('#game').innerHTML=`<iframe class="kf" src="vanvas/?app=1&snd=${S.snd?1:0}&st=${[1,2,3,4,5,6,7,8,9,10].map(i=>S.rk?.['v'+i]||0)}" title="वनवास एडवेंचर" allow="autoplay; fullscreen"></iframe>`;$('.kf').onload=e=>{try{e.target.contentWindow.focus()}catch{}};history.pushState({katha:1},'');onStop(()=>{window.kathaOn=false;if(history.state?.katha)history.back();setTimeout(bgmGo,400)})};
 addEventListener('message',e=>{const f=$('.kf');if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data;if(d?.vk==='close')act.quit();
 if(d?.vk==='done'){const l=Math.max(1,Math.min(10,+d.level||1)),st=Math.max(1,Math.min(3,+d.stars||1)),k='v'+l;S.rk={...S.rk,[k]:Math.max(S.rk?.[k]||0,st)};S.lv.vanvas=Math.max(+S.lv.vanvas||1,Math.min(10,l+1));won('vanvas',Math.min(10,l),PT('vanvas')+l,'वनवास एडवेंचर, लेवल '+l);save()}});
