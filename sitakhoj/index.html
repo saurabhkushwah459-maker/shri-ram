@@ -1,4 +1,4 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><script>if(parent===window)location.replace('../?khoj=')</script><title>सीता जी की खोज</title><meta name="claude:search" content="हनुमान जी का side view 2.5D adventure game, Hindi में। खिलाड़ी जंगल और अंधेरी गुफा में दौड़ता, कूदता, बेल पर झूलता, गदा से राक्षसों को हराता और दीप जलाता है। Ramayana themed side-scrolling platformer with painted 3D-look graphics, two playable levels.">
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><script>if(parent===window)location.replace('../?khoj=')</script><title>सीता जी की खोज</title><meta name="claude:search" content="हनुमान जी का side view 2.5D adventure game, Hindi में। खिलाड़ी जंगल और अंधेरी गुफा में दौड़ता, कूदता, बेल पर झूलता, गदा से राक्षसों को हराता और दीप जलाता है। Ramayana themed side-scrolling platformer with painted 3D-look graphics, ten-level first section with map.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 @font-face{font-family:"Yatra One";src:url(s/yatra.woff2) format("woff2");font-display:swap}
@@ -13,14 +13,16 @@ h1,h2,.y{font-family:"Yatra One",Mukta,"Noto Sans Devanagari",sans-serif;font-we
 #hh{color:#ff5a3c;font-size:23px;letter-spacing:1px;line-height:1}
 .pt{display:flex;align-items:center;gap:6px;font-size:21px;font-variant-numeric:tabular-nums}
 .pt u{width:26px;height:26px;border-radius:50%;background:var(--g);color:#8f1d0c;text-decoration:none;font:400 11px/26px "Yatra One";text-align:center;text-shadow:none;border:1.5px solid #fff0b0}
+#h2{position:fixed;left:14px;right:14px;top:calc(var(--st) + 88px);display:flex;justify-content:space-between;pointer-events:none;font-size:17px;text-shadow:0 2px 3px #2a0803}#h2 b{color:#ffe08a;font-size:20px;font-variant-numeric:tabular-nums}#ky{display:flex;align-items:center;gap:6px}#ky img{height:28px}
 #hg{display:flex;gap:5px;margin-left:auto}#hg i{width:27px;height:27px;border-radius:50%;background:#2a080399 center/80% no-repeat;border:1.5px solid #ffe9bd66;filter:grayscale(1) brightness(.6)}#hg i.on{filter:none;border-color:var(--g);background-color:#7d2b0c}
 #hg i:nth-child(1),#hg i:nth-child(3){background-image:url(a/p-payal.webp)}#hg i:nth-child(2){background-image:url(a/p-chudamani.webp)}
 .ic{width:44px;height:44px;border-radius:50%;background:#2a0803a8;border:1.5px solid #ffe9bd66;display:grid;place-items:center;pointer-events:auto}
 .ic svg{width:22px;height:22px;fill:var(--c)}
-#pad{position:fixed;left:0;bottom:0;width:52%;height:46%;touch-action:none}
-#jo{position:absolute;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(var(--sb) + 34px);width:128px;height:128px;border-radius:50%;background:radial-gradient(#fff6df12,#fff6df26);border:2px solid #ffe9bd55}
-#jo b{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#d9862a);border:2px solid #fff0b0;opacity:.92}
-#jo::before,#jo::after{content:"";position:absolute;top:50%;margin-top:-8px;border:8px solid transparent}#jo::before{left:0;border-right-color:#ffe9bdaa}#jo::after{right:0;border-left-color:#ffe9bdaa}
+#pad{position:fixed;left:env(safe-area-inset-left,0px);bottom:var(--sb);--a:min(78px,19vw);width:calc(var(--a)*2 + 44px);height:calc(var(--a) + 50px);touch-action:none;pointer-events:none}
+.tr{position:absolute;width:var(--a);height:var(--a);border-radius:50%;display:grid;place-items:center;pointer-events:auto;background:radial-gradient(circle at 35% 28%,#ffe08a,#d9862a);border:2.5px solid #fff0b0;opacity:.9}
+.tr::before{content:"";position:absolute;inset:-14px -5px;border-radius:30px}
+.tr svg{width:56%;height:56%;fill:#5c1a08;pointer-events:none}.tr.d{filter:brightness(1.2);transform:scale(.93);opacity:1}
+#tp,#ta{bottom:30px}#tp{left:14px}#ta{left:calc(var(--a) + 26px)}
 .b{position:fixed;border-radius:50%;display:grid;place-items:center;font-family:"Yatra One",Mukta;color:#fff6df;text-shadow:0 2px 2px #3b0c04;border:2.5px solid #fff0b0;opacity:.93}
 .b:active,.b.d{filter:brightness(1.25);transform:scale(.94)}
 #bj{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(var(--sb) + 30px);width:98px;height:98px;font-size:22px;background:radial-gradient(circle at 35% 28%,#ffb44a,#c94a10)}
@@ -33,7 +35,7 @@ h1,h2,.y{font-family:"Yatra One",Mukta,"Noto Sans Devanagari",sans-serif;font-we
 #bt small{position:absolute;right:16px;bottom:6px;opacity:.65;font-size:13px}#bt.r small{right:auto;left:16px}
 #sk{position:fixed;left:50%;top:27%;transform:translateX(-50%);background:#2a0803cc;border:1.5px solid #c98a2c;border-radius:16px;padding:10px 18px;font-size:18px;text-align:center;width:max-content;max-width:86vw;pointer-events:none}
 .pn{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(var(--st) + 20px) 20px calc(var(--sb) + 20px);text-align:center;overflow:auto;touch-action:pan-y}
-#gh{background:linear-gradient(#1a070500 25%,#1a0705e8 74%),#5c2a12 url(a/ghar.jpg) center/cover;justify-content:flex-end;gap:12px}
+#gh{background:linear-gradient(#1a070500 14%,#1a0705e8 62%),#5c2a12 url(a/ghar.jpg) center/cover;justify-content:flex-end;gap:12px}
 #gh h1{font-size:clamp(38px,11vw,60px);color:#ffe08a;text-shadow:0 3px 0 #7d2b0c,0 6px 18px #000}
 .lv{display:flex;align-items:center;gap:14px;width:min(100%,440px);padding:10px;border-radius:20px;background:#3b0c04e8;border:2px solid #c98a2c;text-align:left;touch-action:manipulation}
 .lv img{width:104px;height:78px;border-radius:13px;object-fit:cover;flex:none}.lv b{font:400 23px "Yatra One",Mukta;color:#ffe08a;display:block}.lv span{font-size:15px;opacity:.88;display:block;line-height:1.35}
@@ -44,15 +46,31 @@ h1,h2,.y{font-family:"Yatra One",Mukta,"Noto Sans Devanagari",sans-serif;font-we
 .al{min-height:48px;padding:8px 24px;border-radius:24px;border:2px solid #ffe9bd88;min-width:210px;touch-action:manipulation}
 #ld{position:fixed;inset:0;background:#1a0705;display:grid;place-content:center;gap:14px;text-align:center;z-index:9}#ld i{display:block;width:210px;height:8px;border-radius:4px;background:#5c2a12;overflow:hidden}#ld i::after{content:"";display:block;height:100%;width:var(--p,4%);background:var(--g);transition:width .2s}
 .st{font-size:46px;letter-spacing:6px;color:#ffe9bd44}.st em{font-style:normal;color:var(--g)}
-@media(orientation:landscape){#bt{bottom:12px}#gh{flex-flow:row wrap;align-content:safe flex-end;gap:8px 12px;padding-block:12px}#gh h1{width:100%;font-size:38px}#gh>p{width:100%}.lv{width:min(46%,440px)}.lv b{font-size:20px}#pn{gap:9px;padding-block:10px}#pn .go,#pn .al{min-height:46px}#pn h1{font-size:32px!important}#pad{height:70%}}
+.sc{position:relative;width:min(100%,460px);min-height:132px;border-radius:22px;overflow:hidden;border:2.5px solid #c98a2c;background:#3b0c04 center/cover;text-align:left;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;touch-action:pan-y;flex:none}
+.sc::before{content:"";position:absolute;inset:0;background:linear-gradient(#1a070510,#1a0705e0 72%)}.sc>*{position:relative}.sc b{font:400 27px/1.2 "Yatra One",Mukta;color:#ffe08a}.sc span{font-size:15.5px;line-height:1.35}.sc i{font-style:normal;color:var(--g)}
+.sc.bd{min-height:84px;border-color:#7d5a3c;color:#ffe9bdb0}.sc.bd b{font-size:21px;color:#e8c88a}
+#ls{display:flex;flex-direction:column;gap:11px;width:100%;align-items:center}
+#nk{background:linear-gradient(#5a2a12,#2b120b 40%,#3a0f0a);justify-content:flex-start;padding-inline:0;gap:0;overflow-x:hidden}#np{position:fixed;left:12px;top:calc(var(--st) + 12px);z-index:3}
+#nh{padding:0 66px 14px}#nh h1{font-size:30px;color:#ffe08a}#nh p{font-size:16px}
+#nl{position:relative;width:100%;max-width:520px;flex:none}#nl svg{position:absolute;inset:0;width:100%;height:100%}
+.nd{position:absolute;width:112px;margin-left:-56px;display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:pan-y;text-align:center}
+.nd u{position:relative;width:92px;height:92px;border-radius:50%;border:4px solid var(--g);background:#3b0c04 center/cover;box-shadow:0 6px 0 #7d2b0c,0 10px 18px #0008;display:block}
+.nd u em{position:absolute;left:-8px;top:-8px;min-width:34px;height:34px;border-radius:17px;background:#c94a10;border:2.5px solid #fff0b0;font:400 18px/29px "Yatra One";color:#fff6df;text-decoration:none}
+.nd b{font:400 17px/1.2 "Yatra One",Mukta;color:#ffe9bd;margin-top:9px;background:#2b120be0;border-radius:9px;padding:1px 9px;white-space:nowrap}.nd i{font-style:normal;color:var(--g);letter-spacing:1px;font-size:17px;line-height:1}
+.nd.bd u{border-color:#8a6a4c;filter:grayscale(.85) brightness(.6)}.nd.bd b{color:#ffe9bd99}
+.nd.ab u{animation:dh 1.4s ease-in-out infinite}@keyframes dh{50%{transform:scale(1.07);box-shadow:0 6px 0 #7d2b0c,0 0 0 9px #ffc83a44}}@media(prefers-reduced-motion:reduce){.nd.ab u{animation:none}}
+@media(orientation:portrait){#bg{right:96px;bottom:calc(var(--sb) + 120px)}}
+@media(orientation:landscape){#bt{bottom:12px}#gh{justify-content:safe flex-end;gap:6px;padding-block:12px}#gh h1{font-size:34px}#ls{flex-flow:row wrap;justify-content:center}.sc{width:46%;min-height:96px}.sc.bd{min-height:70px}.lv{width:min(46%,440px)}.lv b{font-size:20px}#pn{gap:9px;padding-block:10px}#pn .go,#pn .al{min-height:46px}#pn h1{font-size:32px!important}}
 </style></head><body>
 <canvas id="c" aria-label="हनुमान जी का गेम"></canvas>
 <div id="kh" hidden>
 <div id="hud"><button class="ic" id="ru" aria-label="रोको"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><div><div id="hh"></div></div><div class="pt"><u>राम</u><span id="hn">0</span></div><div id="hg"><i></i><i></i><i></i></div></div>
-<div id="ct"><div id="pad"><div id="jo"><b></b></div></div><button class="b" id="bg">गदा</button><button class="b" id="bj">कूदो</button></div>
+<div id="h2"><span>अंक <b id="an">0</b></span><span id="ky" hidden><img src="a/x-chaabi.webp" alt="चाबी"><b id="kn"></b></span></div>
+<div id="ct"><div id="pad"><button class="tr" id="tp" aria-label="पीछे"><svg viewBox="0 0 24 24"><path d="M20 12L6 21V3z" stroke="#5c1a08" stroke-width="2" stroke-linejoin="round" transform="rotate(180 12 12)"/></svg></button><button class="tr" id="ta" aria-label="आगे"><svg viewBox="0 0 24 24"><path d="M20 12L6 21V3z" stroke="#5c1a08" stroke-width="2" stroke-linejoin="round" transform="rotate(0 12 12)"/></svg></button></div><button class="b" id="bg">गदा</button><button class="b" id="bj">कूदो</button></div>
 <div id="sk" hidden></div><button id="bt" hidden><img alt=""><span><b></b><p></p></span><small>आगे ›</small></button>
 </div>
-<div class="pn" id="gh" hidden><button class="ic" id="ap" aria-label="श्री राम app पर लौटो"><svg viewBox="0 0 24 24"><path d="M15.500 4.500L8 12l7.500 7.500" fill="none" stroke="#ffe9bd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>सीता जी की खोज</h1><p>हनुमान जी को चलाओ और माता सीता का पता लगाओ।</p><div id="ls" style="display:contents"></div></div>
+<div class="pn" id="gh" hidden><button class="ic" id="ap" aria-label="श्री राम app पर लौटो"><svg viewBox="0 0 24 24"><path d="M15.500 4.500L8 12l7.500 7.500" fill="none" stroke="#ffe9bd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>सीता जी की खोज</h1><p>हनुमान जी को चलाओ और माता सीता का पता लगाओ।</p><div id="ls"></div></div>
+<div class="pn" id="nk" hidden><button class="ic" id="np" aria-label="पीछे"><svg viewBox="0 0 24 24"><path d="M15.500 4.500L8 12l7.500 7.500" fill="none" stroke="#ffe9bd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><header id="nh"></header><div id="nl"></div></div>
 <div class="pn dk" id="pn" hidden></div>
 <div id="ld"><h2 style="font-size:28px;color:#ffe08a">जय श्री राम</h2><i></i></div>
 <script type="module" src="main.js"></script></body></html>
