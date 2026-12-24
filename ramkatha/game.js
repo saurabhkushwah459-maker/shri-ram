@@ -30,6 +30,8 @@ const load = n => buf[n] ??= fetch(n + '.mp3').then(r => r.arrayBuffer()).then(d
 const audio = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); mg = ac.createGain(); sg = ac.createGain(); mg.connect(ac.destination); sg.connect(ac.destination); vol(); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} } catch { return; } } if (ac.state !== 'running') ac.resume().catch(() => {}); };
 const vol = () => { if (!ac) return; mg.gain.setTargetAtTime(SV.music ? 1 : 0, ac.currentTime, .1); sg.gain.setTargetAtTime(SV.snd ? 1 : 0, ac.currentTime, .1); };
 const play = async (n, v = 1, rate = 1) => { if (!ac) return; const b = await load(n); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = v; s.connect(g).connect(sg); s.start(); return s; };
+// बोली: WebAudio न जागे तो सीधे <audio> से
+const bolPlay = async (n, v, thik) => { if (!ac) return; const b = await load(n); if (await JAG.chalu(() => ac) && b) return thik() ? play(n, v) : undefined; if (!thik()) return; if (SV.snd) return await JAG.baja('bol', n + '.mp3', { v, abhi: thik }) || undefined; const o = { onended: null, stop() { clearTimeout(o.x); } }; o.x = setTimeout(() => o.onended?.(), (b?.duration || 2) * 1000); return o; };
 const loop = async (n, v, bus) => { if (!ac || loops[n]) return; loops[n] = { v: 0 }; const b = await load(n); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(bus); s.start(); loops[n] = { g, v }; };
 const lv = (n, v) => { const l = loops[n]; if (l?.g && Math.abs(l.v - v) > .01) { l.v = v; l.g.gain.setTargetAtTime(v, ac.currentTime, .5); } };
 const tone = (f, t = .15, v = .1, at = 0) => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + at; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(g).connect(sg); o.start(n); o.stop(n + t + .05); };
@@ -38,12 +40,12 @@ let surN = ''; const sur = n => { surN = n; if (n) loop(n, 0, mg); };
 let vo = null; const hush = () => { try { vo?.stop(); } catch {} vo = null; };
 // सामने वाला बोले: नई बात शुरू हो या पुरानी बंद हो, तो पिछली आवाज़ रुक जाती है
 let bs = null, bid = 0; const chup = () => { bid++; try { bs?.stop(); } catch {} bs = null; };
-const bolo = async (f, fin) => { chup(); const id = bid, s = await play(f, .95); if (!s) { if (id === bid) fin(); return; } if (id !== bid) { try { s.stop(); } catch {} return; } bs = s; s.onended = () => { if (id === bid) { bs = null; fin(); } }; };
+const bolo = async (f, fin) => { chup(); const id = bid, s = await bolPlay(f, .95, () => id === bid); if (!s) { if (id === bid) fin(); return; } if (id !== bid) { try { s.stop(); } catch {} return; } bs = s; s.onended = () => { if (id === bid) { bs = null; fin(); } }; };
 const BM = [['n', 'mata', 'bachcha'], ['sadhu', 'kv1'], ['phool', 'kumhar', 'phal', 'kapda', 'sunar'], ['sainik'], ['dash', 'mantri', 'rishi', 'kv2']], bolLoad = i => { if (ac) Object.values(BOL).forEach(([f]) => { if (LV > 1 ? f.startsWith(`${LV === 2 ? 'y' : 'z'}${LV === 2 ? i + 1 : i}-`) : BM[i]?.some(p => f.startsWith('b-' + p))) load(f); }); };
 // सही जवाब खिलाड़ी की आवाज़ में बोला जाए; गलत जवाब की कोई आवाज़ नहीं
 const jawab = t => new Promise(r => { const v = JAWAB[t]; if (!v || !SV.snd || !ac) { r(false); return; } let ok = false; const fin = () => { if (!ok) { ok = true; r(true); } }; setTimeout(fin, v[1] * 1000 + 1500); bolo(v[0], fin); });
 const jawabLoad = () => Object.values(JAWAB).forEach(([f]) => load(f));
-const talkOver = async (n, subs) => { hush(); const id = talkOver.id = {}; const s = await play(n, 1.15); if (talkOver.id !== id) { try { s?.stop(); } catch {} return; } vo = s; const t0 = clock; $('sb').hidden = false; subT = { id, subs, t0 }; };
+const talkOver = async (n, subs) => { hush(); const id = talkOver.id = {}; const s = await bolPlay(n, 1.15, () => talkOver.id === id); if (talkOver.id !== id) { try { s?.stop(); } catch {} return; } vo = s; const t0 = clock; $('sb').hidden = false; subT = { id, subs, t0 }; };
 let subT = null; const subsTick = () => { if (!subT) return; const t = clock - subT.t0, l = subT.subs, c = [...l].reverse().find(q => t >= q[0]); if (c && c[1] === '') { subT = null; $('sb').hidden = true; return; } if (c && $('sb').textContent !== c[1]) $('sb').textContent = c[1]; };
 const noSub = () => { talkOver.id = null; hush(); subT = null; $('sb').hidden = true; };
 

@@ -34,10 +34,10 @@ export const awaazBana = D0 => {
     const z = () => { if (ho) return; ho = 1; clearInterval(tm); if (sr) { sr.onended = null; try { sr.stop(); } catch { } } if (el) { el.onended = el.onerror = null; el.pause(); } if (bolta === me) bolta = null; volR(); ok(); };
     bolta = me;
     // WebAudio न चले (पुराना browser या file न खुले) तो सीधा <audio>, और वो भी न चले तो पढ़ने भर का समय
-    const seedha = () => { if (ho) return; el = new Audio('v/' + f + '.mp3'); el.volume = S0.bol; el.onended = z; el.onerror = () => setTimeout(z, bin ? 0 : 2600); el.play().catch(() => setTimeout(z, bin ? 0 : 2600)); };
+    const seedha = async () => { if (ho) return; const e = await JAG.baja('bol', 'v/' + f + '.mp3', { v: S0.bol, abhi: () => !ho }); if (ho) return e?.stop(); if (!e) return setTimeout(z, bin ? 0 : 2600); el = { pause() { e.stop(); } }; e.onended = z; };
     (async () => { try {
       const r = await fetch('v/' + f + '.mp3'); if (!r.ok) throw 0; const a = await r.arrayBuffer(); if (ho) return;
-      for (let i = 0; !chalta() && i < 8; i++) await new Promise(r => setTimeout(r, 60)); if (ho) return; if (ac?.state !== 'running') return seedha();
+      for (let i = 0; !chalta() && i < 15; i++) await new Promise(r => setTimeout(r, 60)); if (ho) return; if (ac?.state !== 'running') return seedha();
       const b = await new Promise((y, n) => ac.decodeAudioData(a, y, n)); if (ho) return;
       const g = ac.createGain(); g.gain.value = S0.bol; sr = ac.createBufferSource(); sr.buffer = b; sr.connect(g).connect(ac.destination); sr.onended = z; const t0 = ac.currentTime; sr.start(); me.g = g; volR(); let ruka = 0;
       tm = setInterval(() => { if (ac.currentTime - t0 > b.duration + .4) z(); else if (ac.state !== 'running' && !document.hidden && ++ruka > 12) z(); }, 300);
