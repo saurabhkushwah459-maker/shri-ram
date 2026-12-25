@@ -1,7 +1,7 @@
 // शुरुआत
 const boot=d=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S={...fresh(),...o};pages=JSON.parse(localStorage.getItem(PK)||'[]')}catch{}
 if(d&&d.S)S={...fresh(),...d.S};if(d&&d.tab)tab=d.tab;if(!Array.isArray(pages))pages=[];roll();draw();if(!S.name)loginView();
-if(d&&d.S)$('#splash').remove();else{if(S.name&&seedha())darshanKholo();DWAR.shuru()}
+if(d&&d.S)$('#splash').remove();else{DWAR.shuru(!!S.name&&seedha())}
 if(d&&d.game)play(d.game);if(S.name&&pend())setTimeout(applyPend,3000);if(!(d&&d.S))RASTA.shuru();connect()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,tab,game:$('#game').hidden?'':gnow}));window.__ja||(hot?.ready?hot.ready(boot):boot(hot?.data));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(pushT);push()}else{const d=S.day.k;roll();if(d!==S.day.k&&$('#game').hidden)draw()}});

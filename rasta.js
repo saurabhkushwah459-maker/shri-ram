@@ -1,8 +1,8 @@
 // हर हिस्से का अपना पता: /games, /jaap, /stuti... ताकि कोई भी हिस्सा share या bookmark हो, और back बटन ठीक चले।
 const RASTA=(()=>{
-const BASE=new URL('.',location.href).pathname,TB={home:'',games:'games',board:'bhakt',me:'profile'},
+const BASE=new URL('.',location.href).pathname,TB={home:'',games:'games',board:'bhakt',me:'profile',kaam:'aaj-ke-kaam',sankalp:'vishwa-sankalp',patra:'samman-patra'},
 GP={mala:'jaap',quiz:'quiz',katha:'ram-katha',khoj:'sita-khoj',vanvas:'vanvas-adventure'},// बाकी games का पता उनका अपना नाम है
-NM=()=>({home:'श्री राम: राम नाम जाप और रामायण के games',games:'भक्ति games: श्री राम app',board:'राम भक्त: श्री राम app',me:'प्रोफ़ाइल: श्री राम app',admin:'Admin',stuti:'श्री राम स्तुति: शब्द और अर्थ'}),
+NM=()=>({home:'श्री राम: राम नाम जाप और रामायण के games',games:'भक्ति games: श्री राम app',board:'राम भक्त: श्री राम app',me:'मेरी यात्रा: श्री राम app',kaam:'आज के काम: श्री राम app',sankalp:'विश्व राम नाम संकल्प: श्री राम app',patra:'सम्मान-पत्र: श्री राम app',admin:'Admin',stuti:'श्री राम स्तुति: शब्द और अर्थ'}),
 gname=k=>k==='katha'?'राम कथा':(GM.concat(GM2).find(x=>x[0]===k)||[])[1];
 const pata=k=>BASE+(k in TB?TB[k]:k==='stuti'?'stuti':GP[k]||k),naam=k=>{document.title=NM()[k]||(gname(k)?gname(k)+': श्री राम app':'श्री राम')};
 // पते से हिस्सा
