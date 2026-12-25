@@ -104,7 +104,7 @@ el.bj.forEach((e,i)=>{e.style.opacity=lit?1-sm(.05+(4-i)*.125,.23+(4-i)*.125,q):
 const d=sm(.56,.7,q),d0=sm(.08,.2,q)*(1-sm(.44,.54,q));el.dt.style.opacity=d;el.dt.style.transform=`translateY(${(1-d)*16}px)`;el.dp1.style.opacity=d0;el.ds.style.setProperty('--ant',sm(.84,1,q).toFixed(3))}
 // पंखुड़ियाँ
 if(!kam())el.pn.forEach((e,i)=>{const g=.25+i%4*.13,yy=((i*173+P*g)%(VH+60))-30;e.style.transform=`translate(${Math.sin(P/260+i*2)*22}px,${VH-yy}px) rotate(${P*.12*(i%2?1:-1)+i*50}deg)`})};
-const chal=t=>{raf=0;if(!dikh()){pt=0;return}const dt=Math.min(.05,(t-(pt||t-16))/1000);pt=t;G=L.scrollTop;P=kam()?G:P+(G-P)*(1-Math.exp(-dt*14));if(Math.abs(G-P)<.4)P=G;rakho();if(P!==G)raf=requestAnimationFrame(chal);else pt=0};
+const chal=t=>{raf=0;if(!dikh()){pt=0;return}const dt=Math.min(.05,(t-(pt||t-16))/1000);pt=t;if(L.scrollLeft)L.scrollLeft=0;G=L.scrollTop;P=kam()?G:P+(G-P)*(1-Math.exp(-dt*14));if(Math.abs(G-P)<.4)P=G;rakho();if(P!==G)raf=requestAnimationFrame(chal);else pt=0};
 const dikh=()=>L&&!L.hidden&&!document.hidden&&box?.isConnected&&!sheet&&S&&!S.name;
 const jaag=()=>{if(!raf&&dikh())raf=requestAnimationFrame(chal)};
 // keyboard खुलने या पता-पट्टी के छिपने पर दृश्य उछले नहीं

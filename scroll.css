@@ -1,8 +1,8 @@
 /* नए भक्त की scroll यात्रा (scroll.js)। --u = चौड़ाई का हज़ारवाँ हिस्सा */
-html:has(#login.syo:not([hidden])),body:has(#login.syo:not([hidden])){background:#fdf1dd}body:has(#login.syo:not([hidden]))>:is(#v,#nav,#gho){visibility:hidden}
+html:has(#login.syo:not([hidden])),body:has(#login.syo:not([hidden])){background:#fdf1dd;overflow:hidden}body:has(#login.syo:not([hidden]))>:is(#v,#nav,#gho){visibility:hidden}
 #login.syo{background:#fdf1dd;overflow-x:hidden;overscroll-behavior:none;--ink:#7f1d1d;--txt:#3b2314;--dim:#7a4a2c}
 #login.syo.sheet{overflow:hidden}
-.sy{position:relative;color:#3b2314;--w:min(100%,560px)}.sy *{box-sizing:border-box}
+.sy{position:relative;overflow-x:clip;color:#3b2314;--w:min(100%,560px)}.sy *{box-sizing:border-box}
 .sy-kl{position:relative;width:var(--w);margin:auto}
 .sy-x{position:relative;height:calc(var(--hh)*var(--u))}
 .sy-dw{position:absolute;inset:0;width:100%;height:100%}
