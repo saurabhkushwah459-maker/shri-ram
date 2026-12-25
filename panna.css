@@ -1,0 +1,16 @@
+/* About, संपर्क, मदद, गोपनीयता, नियम: app वाले ही रंग, सादा पढ़ने लायक पेज */
+@font-face{font-family:Ank;src:url(ank.woff2) format("woff2");font-weight:400 700;unicode-range:U+30-39,U+2C,U+2E}
+:root{color-scheme:light;--gold:#ffc24a;--mar:#5c1509;--red:#b3261a;--bg:#fffaf0;--card:#fff1d2;--dim:#83452f;--line:#f3d9a4}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--mar);font:17.5px/1.65 Mukta,"Noto Sans Devanagari",system-ui,sans-serif}
+header{background:var(--gold);position:sticky;top:0;z-index:2}header div{max-width:720px;margin:auto;padding:8px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+header a{display:inline-flex;align-items:center;min-height:44px;padding:2px 16px 2px 12px;border-radius:14px;background:#fff6df;color:var(--mar);text-decoration:none;font-weight:700}header button{min-height:44px;padding:2px 14px;border:2px solid #fff6df;border-radius:14px;background:none;color:var(--mar);font:700 15px Mukta,sans-serif;cursor:pointer}
+header span{font:400 22px/1.2 "Yatra One",Mukta,sans-serif;text-align:center}
+main{max-width:720px;margin:auto;padding:26px 18px 40px}h1,h2,h3{font-family:"Yatra One",Ank,Mukta,sans-serif;font-weight:400;line-height:1.3;margin:0}h1{font-size:36px;margin-bottom:12px}h2{font-size:25px;margin:32px 0 8px}p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:22px}li{margin:6px 0}
+main a{color:var(--red);font-weight:700;text-underline-offset:3px}.dim{color:var(--dim);font-size:15.5px}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #1f5a96;outline-offset:2px}
+form{display:grid;gap:8px;margin-top:18px}label{font-weight:700;margin-top:8px}input,select,textarea{font:inherit;color:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:50px;width:100%}textarea{min-height:150px;resize:vertical}
+.go{min-height:54px;border:0;border-radius:16px;background:var(--red);color:#fff;font:700 18px Mukta,sans-serif;box-shadow:0 3px 0 #7d150b;cursor:pointer;margin-top:12px}.go:disabled{background:#c9a48f;box-shadow:none}#kya{min-height:28px;font-weight:700}#kya.galat{color:var(--red)}
+.pahunch{background:var(--card);border-radius:20px;padding:22px 20px;margin-top:18px}
+details{border-bottom:1px solid var(--line)}summary{min-height:56px;padding:13px 0;font-weight:700;font-size:18.5px;cursor:pointer}details>*:not(summary){padding-right:8px}
+footer{border-top:1px solid var(--line);max-width:720px;margin:auto;padding:18px;display:flex;flex-wrap:wrap;gap:2px 20px;justify-content:center}footer a{color:var(--mar);min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:420px){header span{display:none}header div{grid-template-columns:auto auto;justify-content:space-between}}

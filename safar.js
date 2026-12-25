@@ -137,7 +137,7 @@ if(cv.width){bana(n/1000);likho();dhwani()}if(!kam||!bana.ho){bana.ho=1;raf=requ
 const jaag=()=>{if(kam)bana.ho=0;if(!raf&&L)raf=requestAnimationFrame(chal)};
 const naap=()=>{if(!L||!box.isConnected)return;const w=L.clientWidth,h=L.clientHeight;if(!w||!h||(w===W&&h<=H))return; // keyboard खुलने पर दोबारा मत नापो
 const q=H?L.scrollTop/H:0;W=w;H=h;D=Math.min(devicePixelRatio||1,2,Math.sqrt(2.4e6/(W*H)));cv.width=Math.round(W*D);cv.height=Math.round(H*D);st.style.height=H+'px';box.style.height=(kam?H:H*(LAMBAI+1))+'px';L.style.setProperty('--sfh',H+'px');if(q)L.scrollTop=q*H;jaag()};
-const tod=s=>s.split(' ').map(w=>`<i>${w}</i>`).join(' ');
+const tod=s=>(window.ANGREZI?BHASHA.shabd(s):s).split(' ').map(w=>`<i>${w}</i>`).join(' ');
 return{
 // L के अंदर, form से ठीक पहले सफ़र लगाओ
 lagao(l,form){if(!box){kam=matchMedia('(prefers-reduced-motion:reduce)').matches;box=document.createElement('div');box.className='sfr';

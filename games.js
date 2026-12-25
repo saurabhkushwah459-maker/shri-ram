@@ -1,7 +1,7 @@
 // दसों games
 let gnow='',CL=[];const onStop=f=>CL.push(f),stopG=()=>{CL.forEach(f=>{try{f()}catch{}});CL=[]};
 const every=(ms,f)=>{const t=setInterval(f,ms);onStop(()=>clearInterval(t));return t},later=(ms,f)=>{const t=setTimeout(f,ms);onStop(()=>clearTimeout(t));return t};
-const play=id=>{if(smRok()){if(!$('#game').hidden)act.quit();return}const[k,x]=id.split(':');stopG();gnow=id;$('#game').hidden=false;document.body.style.overflow='hidden';ghSet();AC();GAMES[k](x);$('#game').scrollTop=0};
+let play=id=>{if(smRok()){if(!$('#game').hidden)act.quit();return}const[k,x]=id.split(':');stopG();gnow=id;$('#game').hidden=false;document.body.style.overflow='hidden';ghSet();AC();GAMES[k](x);$('#game').scrollTop=0};
 act.quit=()=>{stopG();gnow='';$('#game').hidden=true;$('#game').innerHTML='';document.body.style.overflow='';draw();ghSet()};
 act.gback=()=>play(gnow.split(':')[0]);
 const frame=(t,h,back='quit')=>{$('#game').innerHTML=`<header class="gh"><button class="bk" data-a="${back}" aria-label="वापस">‹</button><h1>${t}</h1><span class="chip" id="gp">${N(S.p)}</span></header><div class="gb" id="gb">${h}</div>`};

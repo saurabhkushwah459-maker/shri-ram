@@ -16,7 +16,7 @@ if(want==='a'&&!wide){GR=1;W=vh;H=vw;t=`translate(${vw}px,0) rotate(90deg)`}
 else if(want==='k'&&wide){if(phone){GR=(screen.orientation?.angle??window.orientation)===90?-1:1;W=vh;H=vw;t=GR>0?`translate(${vw}px,0) rotate(90deg)`:`translate(0,${vh}px) rotate(-90deg)`}else{W=Math.min(vw,Math.round(vh*.62));t=`translate(${Math.round((vw-W)/2)}px,0)`}}
 const land=W>H&&(H<=600||p==='a');if(ghL===null)ghY=scrollY;
 R.classList.add('gr');R.classList.toggle('land',land);for(const[k,v]of[['--W',W],['--H',H],['--vh',H/100],['--dvh',H/100],['--vw',W/100]])R.style.setProperty(k,v+'px');b.style.transform=t;
-btn.querySelector('b').textContent=W>H?'खड़ा करो':'आड़ा करो';btn.setAttribute('aria-label',W>H?'गेम खड़ी screen में करो':'गेम आड़ी screen में करो');
+btn.querySelector('b').textContent=W>H?'सीधी screen':'चौड़ी screen';btn.setAttribute('aria-label',W>H?'गेम खड़ी screen में करो':'गेम आड़ी screen में करो');
 const old=ghL;ghL=land;
 // जिन गेम की दुनिया canvas पर बनती है, वो नई चौड़ाई में level दोबारा शुरू करते हैं
 if(old!==null&&old!==land){const k=ghKey();if($('#gc,#bc')&&!$('#ov').innerHTML){const ch=$('#bc')||window.__g?.run;play(k);if(ch)toast('Level नई screen में शुरू से है।')}}};
