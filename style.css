@@ -240,3 +240,10 @@ html:has(#login.sf:not([hidden])),body:has(#login.sf:not([hidden])){background:v
 @media(min-width:700px){.sfb h2{font-size:64px}.sfb p{font-size:22px}}
 @media(max-height:480px){.sfs{bottom:78px}.sfb h2{font-size:32px}}
 @media(min-width:900px) and (orientation:landscape){#login.sf form{margin-right:5vw}}
+
+/* ---------- आज के दर्शन ---------- */
+.top:has(.drs){background:var(--mar)}.top:has(.drs) .petal{z-index:0}.top:has(.drs) header::before{background:linear-gradient(#2a0803d9,#2a080300)}.top:has(.drs) header h1{color:#ffcf63}
+.drs{display:flex;flex-direction:column;background:var(--mar)}.drs>img{width:100%;height:min(calc(100*var(--vw)),calc(54*var(--vh)));min-height:300px;object-fit:cover;object-position:50% 25%}
+.drt{position:relative;margin-top:-46px;padding:46px 18px 46px;color:#ffe9bd;text-align:center;display:grid;justify-items:center;gap:4px;background:linear-gradient(#5c150900,var(--mar) 46px)}.drt h2{font-size:clamp(34px,calc(10*var(--vw)),46px);color:#ffcf63;line-height:1.15}.drt p{font-size:16px;line-height:1.4}.drt b,.drt span{display:block}.drt b{font-size:19px}.drt .go{margin-top:8px}.drc{color:#f0c79c;font-size:14px;min-height:32px;padding:6px 10px;text-decoration:none}
+.drk{max-height:calc(52*var(--vh));margin:auto;border-radius:16px}
+@media(min-width:1000px){.drs{height:100%}.drs>img{height:auto;flex:1;min-height:0}.drt{padding-bottom:18px}}
