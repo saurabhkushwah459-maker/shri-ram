@@ -17,4 +17,4 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instE=e});addEvent
 if(!isApp()&&/[?&]app\b/.test(location.search))addEventListener('load',()=>dlView());
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 // Android app का Back button: पहले खुली चीज़ बंद, फिर घर, फिर app बाहर
-window.appBack=()=>{const d=$('#dl');if(d&&!d.hidden){d.hidden=true;return true}if($('#ov').innerHTML){act.dvx();return true}if(!$('#game').hidden){act.quit();return true}if(!$('#login').hidden){if(S.name){$('#login').hidden=true;return true}return false}if(tab!=='home'){tab='home';draw();scrollTo(0,0);return true}return false};
+window.appBack=()=>{const d=$('#dl');if(d&&!d.hidden){d.hidden=true;return true}if($('#ov').innerHTML){act.dvx();return true}if(!$('#game').hidden){if(/^lekhan:/.test(gnow))act.lkp();else act.quit();return true}if(!$('#login').hidden){if(S.name){$('#login').hidden=true;return true}return false}if(tab!=='home'){tab='home';draw();scrollTo(0,0);return true}return false};
