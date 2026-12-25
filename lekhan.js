@@ -18,11 +18,11 @@ const n=lkAaj(),r=rangAbhi()==='raat';$('#game').innerHTML=`<div class="lk ml lk
 act.lkp=()=>{if(history.state?.d)history.back();else play('lekhan')};
 // ---------- लिखने का पन्ना ----------
 // हर नाम 360 x 250 की जगह में नापा जाता है (पुराने पन्ने भी इसी नाप में हैं), इसलिए हर screen पर एक जैसा चलता है।
-// ऊपर अपने हाथ से लिखो, नीचे उसी पन्ने पर 11 नाम वैसे ही दिखते हैं जैसे लिखे गए।
+// ऊपर अपने हाथ से लिखो, नीचे खुली कॉपी के दोनों पेज पर नाम वैसे ही दिखते हैं जैसे लिखे गए। बायाँ भरे तो दायाँ, दोनों भरें तो पन्ना पलटे।
 const PANNA=11,LKHINT='हल्के अक्षरों के ऊपर उंगली चलाकर राम लिखो।',lkRekha=n=>String(n).split('|').map(s=>/^[\d., -]+$/.test(s)?`<polyline points="${s}" fill="none" stroke="#b23a08" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`:'').join('');
 const lkLikho=()=>{const n0=lkAaj();$('#game').innerHTML=`<div class="lk ml lkw">${RMP}<div class="lkt"><header class="yh"><button class="bk gol" data-a="lkp" aria-label="वापस"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h1 class="kpt" id="kpt"></h1><span class="yk"><img src="roop/diya.webp" alt=""><span><small>आज के नाम</small><b id="gp">${N(n0)}</b></span></span></header>
 <div class="kph"><p><span id="kpi"></span><span id="kpu"></span></p><div class="kpl"><i id="kpw"></i></div></div></div>
-<div class="lkp"><div class="kgz" id="kgz"><div class="lkc" id="lkz"><canvas id="lk0" aria-hidden="true"></canvas><canvas id="lk1" aria-label="यहाँ उंगली से राम लिखो"></canvas></div><p id="lkh">${LKHINT}</p><section class="lkx"><header><span>इस पन्ने पर</span><b id="lkpn"></b></header><ol id="lkol"></ol></section></div><img class="qlm" id="qlm" src="roop/kalam.webp" alt=""></div>
+<div class="lkp"><div class="kgz do2" id="kgz"><div class="lkc" id="lkz"><canvas id="lk0" aria-hidden="true"></canvas><canvas id="lk1" aria-label="यहाँ उंगली से राम लिखो"></canvas></div><p id="lkh">${LKHINT}</p><div class="kbk" id="kbk"></div></div><img class="qlm" id="qlm" src="roop/kalam.webp" alt=""></div>
 <div class="lkb do"><button class="alt" data-a="lkx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20h11M14.500 5.500l5 5-8.500 8.500H7l-3.500-3.500Z M9.500 10.500l5 5"/></svg>मिटाओ</button><button class="cta" data-a="lkn"><span>लिख लिया</span>${TIR}</button></div></div>`;
 const K=$('#kgz'),Z=$('#lkz'),c0=$('#lk0'),c1=$('#lk1'),q=$('#qlm'),h=$('#lkh'),P=new Path2D(RAMP),D=Math.min(halka()?1.5:2.5,devicePixelRatio||1);
 let W=0,H=0,s=1,ox=0,oy=0,st=[],cur=null,done=false,af=0,T=0;
@@ -36,10 +36,12 @@ const x=c0.getContext('2d');x.setTransform(D*s,0,0,D*s,D*ox,D*oy);x.fillStyle='#
 const rang=()=>{af=0;const x=c1.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c1.width,c1.height);x.setTransform(D*s,0,0,D*s,D*ox,D*oy);x.strokeStyle='#b23a08';x.lineWidth=13;x.lineCap=x.lineJoin='round';for(const l of st){const z=l.at(-1);x.beginPath();x.moveTo(...l[0]);for(let i=1;i<l.length-1;i++)x.quadraticCurveTo(l[i][0],l[i][1],(l[i][0]+l[i+1][0])/2,(l[i][1]+l[i+1][1])/2);x.lineTo(z[0]+.1,z[1]);x.stroke()}},mango=()=>{af=af||requestAnimationFrame(rang)};
 const rakhoQ=(X,Y)=>{q.style.transform=`translate(${ox+X*s}px,${oy+Y*s}px)`};
 const jagah=e=>{const r=LF(e,c1);return[Math.round((r.u*W-ox)/s),Math.round((r.v*H-oy)/s)]};
-// पन्ने के 11 खाने
-const khane=n=>{$('#lkol').innerHTML=khaneHTML(n)+'<li class="phl2" aria-hidden="true"><img src="roop/phool.webp" alt=""></li>';$('#lkpn').textContent=n.length+' / '+PANNA};
-// हमेशा दिखने वाला हिसाब: पन्ना, इस कॉपी के नाम, पूरी कॉपियाँ
-const hisab=(w=S.w)=>{const z=kpHal(w);$('#kpt').innerHTML=`<span>पन्ना ${z.patta} / ${PATTE}</span><small>${z.k%2?'पीछे':'आगे'}</small>`;$('#kpi').textContent=`कॉपी में ${N(z.i)} / ${N(KP)}`;$('#kpu').textContent=`पूरी कॉपियाँ ${N(z.c)}`;$('#kpw').style.width=Math.max(3,z.i/KP*100)+'%'};
+// खुली कॉपी के दोनों पेज। baen = बाएँ पेज की लिखावट, जब दाएँ पर लिख रहे हों
+const B=$('#kbk');let baen=[];
+const dono=(k,n)=>k%2?kpPej(k-1,baen,PANNA)+kpPej(k,n,n.length,1):kpPej(k,n,n.length,1)+kpPej(k+1,[],0),khane=(k,n)=>{B.innerHTML=dono(k,n)};
+{const z=kpHal();if(z.k%2){const dal=r=>{const n=r[z.k-1];if(!n||!B.isConnected)return!!n;baen=n;const e=B.querySelector(`:scope>[data-k="${z.k-1}"] ol`);if(e)e.innerHTML=khaneHTML(n,PANNA);return true};KPB.phone(z.c).then(r=>dal(r)||KPB.lao(z.c).then(dal)).catch(()=>{})}}
+// हमेशा दिखने वाला हिसाब: कॉपी नंबर, पेज नंबर, इस कॉपी के नाम, पूरी कॉपियाँ
+const hisab=(w=S.w)=>{const z=kpHal(w);$('#kpt').innerHTML=`<span>${kpNaam(z.c)}</span><small>पेज ${z.k+1} / ${PEJ}</small>`;$('#kpi').textContent=`कॉपी में ${N(z.i)} / ${N(KP)}`;$('#kpu').textContent=`पूरी कॉपियाँ ${N(z.c)}`;$('#kpw').style.width=Math.max(3,z.i/KP*100)+'%'};
 let lt=Date.now();
 const likhna=t=>{h.textContent=t};
 const naya=()=>{st=[];cur=null;clearTimeout(T);rakhoQ(276,214);rang()};
@@ -54,19 +56,20 @@ S.pg.push(kpHalka(st.map(a=>a.map(p=>p.join(',')).join(' ')).join('|')));jap(1,'
 const dikh=[...S.pg],i=dikh.length-1,bhara=dikh.length>=PANNA,copyPuri=S.w%KP===0;if(copyPuri){kc.t1=T1;kc.d=kpDin(z.c)}
 if(bhara){KPB.likho(z.c,z.k,S.pg);S.pg=[]}const p=did('lekhan'),n=lkAaj();save();
 if(ijazat('kampan'))navigator.vibrate?.(18);if(ijazat('dhwani'))naamBolo();
-khane(dikh);naya();hisab(bhara?S.w-1:S.w);if(bhara)$('#kpi').textContent=`कॉपी में ${N(copyPuri?KP:S.w%KP)} / ${N(KP)}`;
+khane(z.k,dikh);naya();hisab(bhara?S.w-1:S.w);if(bhara)$('#kpi').textContent=`कॉपी में ${N(copyPuri?KP:S.w%KP)} / ${N(KP)}`;
 // लिखा हुआ नाम ऊपर से उतरकर अपने खाने में बैठता है
-const li=$('#lkol').children[i],v=li?.querySelector('svg');if(v&&!calm()){let x=0,y=0;for(let o=li;o&&o!==K;o=o.offsetParent){x+=o.offsetLeft;y+=o.offsetTop}const w=li.offsetWidth,hh=li.offsetHeight,k=300*s/Math.min(w,hh*300/170);$('.lkx').style.overflow='visible';v.style.zIndex=5;v.animate([{transform:`translate(${W/2-x-w/2}px,${H/2-y-hh/2}px) scale(${k})`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>{v.style.zIndex='';const l=$('.lkx');if(l)l.style.overflow=''}}
-if(p)udao('+'+N(p),c1);$('#gp').textContent=N(n);likhna(bhara?'एक पन्ना पूरा हुआ और save हो गया।':'बहुत सुंदर! अगला राम लिखो।');
+const li=B.querySelector('.on ol').children[i],v=li?.querySelector('svg');if(v&&!calm()){let x=0,y=0;for(let o=li;o&&o!==K;o=o.offsetParent){x+=o.offsetLeft;y+=o.offsetTop}const w=li.offsetWidth,hh=li.offsetHeight,k=300*s/Math.min(w,hh*300/170);const pj=li.closest('.kpP');pj.classList.add('ud2');v.style.zIndex=5;v.animate([{transform:`translate(${W/2-x-w/2}px,${H/2-y-hh/2}px) scale(${k})`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>{v.style.zIndex='';pj.classList.remove('ud2')}}
+if(p)udao('+'+N(p),c1);$('#gp').textContent=N(n);likhna(bhara?z.k%2?'दोनों पेज पूरे हुए और save हो गए।':'पेज पूरा हुआ। अब सामने वाले पेज पर लिखो।':'बहुत सुंदर! अगला राम लिखो।');
 if(copyPuri)return later(1500,()=>play('lekhan:puri-'+z.c));
 if(n===LK)return later(1300,()=>play('lekhan:poora'));
-// 11 नाम पूरे: भरा पन्ना थोड़ी देर दिखे, फिर पलटे
-if(bhara)return later(1100,()=>palto(K,()=>{khane([]);hisab();likhna(LKHINT)}).then(()=>{done=false;lt=Date.now()}));
+// बायाँ पेज भरा तो दाएँ पर आओ। दोनों भरे तो थोड़ी देर दिखें, फिर पन्ना पलटे।
+if(bhara){const aage=()=>{done=false;lt=Date.now()};if(z.k%2===0){baen=dikh;return later(700,()=>{khane(z.k+1,[]);hisab();aage()})}
+return later(1100,()=>{baen=[];kpPalto(B,dono(z.k+1,[])).then(()=>{if(!B.isConnected)return;hisab();likhna(LKHINT);aage()})})}
 later(calm()?0:300,()=>{done=false})};
 act.lkx=()=>{if(!done){naya();likhna(LKHINT)}};
 const tok=t=>{likhna(t);if(!calm())h.animate([{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300})};
 act.lkn=()=>{if(done)return;clearTimeout(T);if(!st.length)return tok('पहले राम लिखो।');const j=jaanch();if(j.sahi<.5)return tok('लिखावट अक्षरों से बाहर जा रही है। मिटाकर ध्यान से लिखो।');if(j.pura<.6)return tok('कुछ हिस्सा छूट गया है। पूरा राम लिखो, ऊपर की रेखा भी।');poora()};
-khane(kpPanna());hisab();naap();const ro=new ResizeObserver(naap);ro.observe(Z);onStop(()=>{ro.disconnect();cancelAnimationFrame(af);clearTimeout(T)})};
+khane(kpHal().k,kpPanna());hisab();naap();const ro=new ResizeObserver(naap);ro.observe(Z);onStop(()=>{ro.disconnect();cancelAnimationFrame(af);clearTimeout(T)})};
 // ---------- लक्ष्य पूरा ----------
 const lkPoora=()=>{const n=lkAaj();$('#game').innerHTML=`<div class="lk ml lkq">${LKH('lkp',lkAnk())}${SHIR('आज का लक्ष्य पूरा','वाह! आपका भाव, राम नाम में')}<div class="lka" role="img" aria-label="${LK} राम नाम लिखे"></div>${n>LK?`<p class="lkn">आज कुल ${N(n)} नाम लिखे</p>`:''}<div class="lkb"><button class="cta wp" data-a="lks">${WAP}<span>WhatsApp पर भेजो</span></button>${CTA('कल फिर लिखेंगे','data-a="quit"')}<button class="lky" data-a="play" data-g="lekhan:likho">अभी और लिखो<span aria-hidden="true"> ›</span></button></div></div>`;pushp();if(ijazat('dhwani'))SND.bell(0,.08);lkTasveer().catch(()=>{})};
 // भेजने वाली तस्वीर: नाम, तारीख़ और shreeramapp.com के साथ
