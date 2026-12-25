@@ -96,6 +96,8 @@ window.ANGREZI={
 "लंका दहन और रावण युद्ध": "Lanka Dahan and Ravan Yuddh",
 "चौदह बरस बाद,": "After fourteen years,",
 "प्रभु घर लौटे": "the Lord came home",
+"सरकाते जाओ,": "Keep scrolling,",
+"दीये जलते जाएँगे": "the diyas will light up",
 "देखो, सारे दीये": "Look, every diya",
 "जल उठे": "is glowing",
 "तुम्हारी यात्रा": "Your journey",

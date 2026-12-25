@@ -34,7 +34,7 @@ set:()=>`<div class="sy-s"><small>सेतु बनाने में मद�
 lan:()=>chitra('lanka',0,30,1000,341,'सोने की लंका')+patti(365,450,545,'लंका','धर्म की जीत हुई और सीता जी मिल गईं।','लंका दहन और रावण युद्ध'),
 ghar:()=>`<h2 class="sy-g">चौदह बरस बाद,<br>प्रभु घर लौटे</h2>`};
 const DIN=['द्वार','अयोध्या','सरयू तट','चित्रकूट','साधना','किष्किंधा','रामसेतु','लंका','अयोध्या वापसी'],DIS=['dwar','ayo','sar','van','sad','kis','set','lan','ghar'];
-let L,box,U=0,W=0,VH=0,seg=[],top={},raf=0,P=0,G=0,pt=0,el={},ho=false,sheet='',pakdo=0,muh=1,muhS=1,ginti=0,naam=0,setuOk=0,io;
+let L,box,U=0,W=0,VH=0,seg=[],top={},raf=0,P=0,G=0,pt=0,el={},ho=false,sheet='',pakdo=0,muh=1,muhS=1,ginti=0,naam=0,setuOk=0,lit=0;
 const kam=()=>calm();
 // रास्ता: बिंदुओं से मुलायम लकीर। o = पिछले और अगले दृश्य का पास वाला बिंदु, ताकि जोड़ पर कोना न बने
 const pados=i=>{const a=DR[i-1],c=DR[i+1],p=DR[i][2],z=a?.[2]?.at(-1);return[z&&z[0]===p[0][0]?[a[2].at(-2)[0],a[2].at(-2)[1]-a[1]]:null,c?.[2]&&c[2][0][0]===p.at(-1)[0]?[c[2][1][0],c[2][1][1]+DR[i][1]]:null]};
@@ -46,17 +46,18 @@ box.innerHTML=`<div class="sy-u"><button type="button" class="sy-bh" data-a="bha
 <button type="button" class="sy-n" data-sy="neeche"><span>नीचे चलो, यात्रा शुरू है</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
 <div class="sy-kl">${DR.map(([n,h,p],i)=>`<section class="sy-x x-${n}" data-n="${n}" style="--hh:${h}">${p?`<svg class="sy-ra" viewBox="0 0 1000 ${h}" aria-hidden="true">${['b','g','s','c'].map(c=>`<path class="${c}" d="${lakeer(p,pados(i))}" ${c==='b'?'':'pathLength="1"'}/>`).join('')}</svg>`:''}${HTML[n]()}</section>`).join('')}
 <div class="sy-w" aria-hidden="true"><i class="la"></i><i class="si"></i><i class="ra"></i></div><i class="sy-o" aria-hidden="true"></i></div>
-<div class="sy-dp"><div class="sy-ds"><p class="sy-dt">देखो, सारे दीये<br>जल उठे</p><div class="sy-di"><img data-src="${A}deep-1.webp" alt="हज़ारों दीयों से जगमगाती अयोध्या" decoding="async"><div class="bj">${[0,1,2,3,4].map(i=>`<i style="--i:${i}"></i>`).join('')}</div><img class="tn" data-src="${A}teeno.webp" alt="" decoding="async"></div></div></div>
+<div class="sy-dp"><div class="sy-ds"><p class="sy-dt pe">सरकाते जाओ,<br>दीये जलते जाएँगे</p><p class="sy-dt">देखो, सारे दीये<br>जल उठे</p><div class="sy-di"><img data-src="${A}raat-1.webp" alt="हज़ारों दीयों से जगमगाती अयोध्या" decoding="async"><div class="bj">${[0,1,2,3,4].map(i=>`<i style="--i:${i}"></i>`).join('')}</div><img class="tn" data-src="${A}teeno.webp" alt="" decoding="async"></div></div></div>
 <section class="sy-a"><i class="kml"></i><h2>तुम्हारी यात्रा<br>यहीं से शुरू होती है</h2><p>रोज़ के दर्शन, राम नाम, कथा और खेल। सब मुफ़्त।</p><button type="button" class="cta" data-sy="new">${DIYA}<span>यात्रा शुरू करो</span>${TIR}</button><div class="sy-do"><button type="button" data-sy="in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9.500" r="3.500"/><path d="M5.500 19.500c1.500-3.500 11.500-3.500 13 0"/></svg>लॉगिन करो</button><button type="button" data-sy="mehman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0Z"/><circle cx="12" cy="12" r="3"/></svg>बिना खाते के देखो</button></div>${FOOT()}</section>`;
 const $1=s=>box.querySelector(s);
-el={kl:$1('.sy-kl'),n:$1('.sy-n'),r:[...box.querySelectorAll('.sy-r i')],rp:$1('.sy-r'),w:$1('.sy-w'),wa:['ra','si','la'].map(c=>$1('.sy-w .'+c)),o:$1('.sy-o'),pn:[...box.querySelectorAll('.sy-pn i')],t:$1('.sy-t'),h:$1('.sy-h'),dp:$1('.sy-dp'),ds:$1('.sy-ds'),bj:[...box.querySelectorAll('.bj i')],tn:$1('.tn'),dt:$1('.sy-dt'),g:$1('.sy-g'),a:$1('.sy-a'),u:$1('.sy-u')};
+el={kl:$1('.sy-kl'),n:$1('.sy-n'),r:[...box.querySelectorAll('.sy-r i')],rp:$1('.sy-r'),w:$1('.sy-w'),wa:['ra','si','la'].map(c=>$1('.sy-w .'+c)),o:$1('.sy-o'),pn:[...box.querySelectorAll('.sy-pn i')],t:$1('.sy-t'),h:$1('.sy-h'),dp:$1('.sy-dp'),ds:$1('.sy-ds'),bj:[...box.querySelectorAll('.bj i')],tn:$1('.tn'),dt:$1('.sy-dt:not(.pe)'),dp1:$1('.sy-dt.pe'),di:$1('.sy-di'),g:$1('.sy-g'),a:$1('.sy-a'),u:$1('.sy-u')};
 // रास्ते की नाप: ऊँचाई से दूरी निकालने की सूची
 let y0=0;seg=[];for(const[n,h,p,s]of DR){top[n]=y0;if(p){const sv=$1('.x-'+n+' .sy-ra'),b=sv.querySelector('.b'),l=b.getTotalLength(),k=Math.ceil(l/8),q=[];for(let i=0;i<=k;i++){const t=b.getPointAtLength(l*i/k);q.push([t.x,Math.max(t.y,i?q[i-1][1]:-1e9)])}seg.push({n,y:y0,a:y0+p[0][1],z:y0+h,l,k,q,s,r:[...sv.querySelectorAll('path:not(.b)')],pr:-1})}y0+=h}top.dp=y0;
 box.addEventListener('click',e=>{const b=e.target.closest('[data-sy]');if(b)KAAM[b.dataset.sy]?.(b)});
-io=new IntersectionObserver(v=>{for(const x of v)if(x.isIntersecting){const i=x.target;i.src=i.dataset.src;i.removeAttribute('data-src');io.unobserve(i)}},{root:L,rootMargin:'160% 0px'});
 document.addEventListener('visibilitychange',jaag);addEventListener('resize',naap);
 // पहले द्वार उतरे, बाकी चित्र उसके बाद
-const d=$1('.sy-dw'),f=()=>box.classList.add('chitra');d.complete?f():(d.onload=d.onerror=f)};
+const d=$1('.sy-dw'),f=()=>{box.classList.add('chitra');lao();lao()};d.complete?f():(d.onload=d.onerror=f)};
+// सारे चित्र क्रम से पहले ही उतार लो, ताकि तेज़ सरकाने पर भी कोई जगह खाली न मिले। दो-दो एक साथ।
+const lao=()=>{const i=box.querySelector('img[data-src]:not([src])');if(!i)return;const s=i.dataset.src;i.src=s;const f=()=>{i.removeAttribute('data-src');if(/raat-1/.test(s)){lit=1;P===G&&rakho()}lao()};i.decode().then(f,()=>{if(i.complete&&i.naturalWidth)return f();i.onload=f;i.onerror=()=>setTimeout(()=>{i.removeAttribute('src');lao()},2500)})};
 const kampan=()=>{if(ijazat('kampan'))navigator.vibrate?.(14)};
 const KAAM={
 neeche(){L.scrollTo({top:Math.min(top.ayo*U,L.scrollTop+VH*.9),behavior:kam()?'auto':'smooth'})},
@@ -97,7 +98,10 @@ const raat=ph>top.ghar-VH*.2/U&&ph<kul-VH*.35/U;box.classList.toggle('raat',raat
 {const v=cl((y-top.set-560)/900);el.h.style.visibility=v>0&&v<1?'visible':'hidden';if(v>0&&v<1){el.h.style.transform=`translate(${(-330+v*1400)*U}px,${(1000-v*270+Math.sin(v*9)*18)*U}px)`;const f=Math.floor(v*34)%10;el.h.style.backgroundPosition=`${f%5*25}% ${f>4?100:0}%`}if(y>top.set+1130)setu()}
 {const v=sm(top.ghar+230,top.ghar+430,y);el.g.style.opacity=v;el.g.style.transform=`translateY(${(1-v)*40*U}px)`}
 // दीपों वाली अयोध्या: रुकी हुई screen, दीये पास से दूर तक जलते हैं
-{const st=top.dp*U,ln=el.dpH*U-VH,q=cl((P-st)/ln);el.bj.forEach((e,i)=>{e.style.opacity=1-sm(.04+(4-i)*.13,.22+(4-i)*.13,q)});const v=cl((q-.02)/.86),s=1-.76*Math.pow(v,.75),b=Math.sin(v*40);el.tn.style.transform=`translate(-50%,${-(1-s)/.76*362*U+Math.abs(b)*-3*U*s}px) rotate(${b*.5}deg) scale(${s})`;el.tn.style.opacity=1-sm(.93,1,v);const d=sm(.5,.68,q);el.dt.style.opacity=d;el.dt.style.transform=`translateY(${(1-d)*16}px)`}
+{const st=top.dp*U,a=VH*.3,q=cl((P-st+a)/(el.dpH*U-VH+a)),dw=Math.max(W,VH*.587);
+// जली हुई तस्वीर उतरने तक अँधेरा नहीं हटता
+el.bj.forEach((e,i)=>{e.style.opacity=lit?1-sm(.05+(4-i)*.125,.23+(4-i)*.125,q):1});const v=cl((q-.16)/.74),s=1-.76*Math.pow(v,.75),b=Math.sin(v*40);el.tn.style.transform=`translate(-50%,${-(1-s)/.76*.355*dw-Math.abs(b)*.003*dw*s}px) rotate(${b*.5}deg) scale(${s})`;el.tn.style.opacity=1-sm(.93,1,v);
+const d=sm(.56,.7,q),d0=sm(.08,.2,q)*(1-sm(.44,.54,q));el.dt.style.opacity=d;el.dt.style.transform=`translateY(${(1-d)*16}px)`;el.dp1.style.opacity=d0;el.ds.style.setProperty('--ant',sm(.84,1,q).toFixed(3))}
 // पंखुड़ियाँ
 if(!kam())el.pn.forEach((e,i)=>{const g=.25+i%4*.13,yy=((i*173+P*g)%(VH+60))-30;e.style.transform=`translate(${Math.sin(P/260+i*2)*22}px,${VH-yy}px) rotate(${P*.12*(i%2?1:-1)+i*50}deg)`})};
 const chal=t=>{raf=0;if(!dikh()){pt=0;return}const dt=Math.min(.05,(t-(pt||t-16))/1000);pt=t;G=L.scrollTop;P=kam()?G:P+(G-P)*(1-Math.exp(-dt*14));if(Math.abs(G-P)<.4)P=G;rakho();if(P!==G)raf=requestAnimationFrame(chal);else pt=0};
@@ -106,7 +110,7 @@ const jaag=()=>{if(!raf&&dikh())raf=requestAnimationFrame(chal)};
 // keyboard खुलने या पता-पट्टी के छिपने पर दृश्य उछले नहीं
 const naap=()=>{if(!L||!box?.isConnected)return;const w=el.kl.clientWidth,h=L.clientHeight;if(!w||!h||sheet)return;if(w===W&&Math.abs(h-VH)<130&&VH)return;const q=U?L.scrollTop/U:0,pw=W;W=w;U=w/1000;VH=h;box.style.setProperty('--u',U+'px');box.style.setProperty('--vh1',h+'px');el.dpH=(h*2.1)/U;if(pw&&pw!==w)L.scrollTop=q*U;P=L.scrollTop;jaag();raf||requestAnimationFrame(()=>rakho())};
 return{lagao(l){L=l;if(!box){banao();L.addEventListener('scroll',jaag,{passive:true});new ResizeObserver(naap).observe(L);L.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){e.stopPropagation();band()}});L.addEventListener('click',e=>{if(e.target===L&&sheet)band()})}
-L.classList.add('syo');L.querySelector('form').before(box);naap();box.querySelectorAll('img[data-src]').forEach(i=>io.observe(i));form();rakho();jaag()},
+L.classList.add('syo');L.querySelector('form').before(box);naap();form();rakho();jaag()},
 shuru(s=''){sheet=s;form();L.scrollTop=0;P=G=0;rakho();jaag()},hatao(){sheet='';L?.classList.remove('syo','sheet')},laga:()=>!!box?.isConnected,kholo,_u:()=>U,_top:()=>top}})();
 // app के login page से जोड़ो। जिसका नाम पहले से है (बिना खाते वाला), उसे सीधा छोटा page।
 {const o=loginView;loginView=()=>{const l=$('#login'),y=l.scrollTop,naya=l.hidden||!YATRA.laga();o();if(S.name){YATRA.hatao();if(naya)l.scrollTop=0;return}
