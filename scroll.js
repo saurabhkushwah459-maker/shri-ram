@@ -72,7 +72,7 @@ const band=()=>{sheet='';form()};
 const form=()=>{const f=L.querySelector('form');L.classList.toggle('sheet',!!sheet);if(!sheet)return;if(km==='in'&&sheet==='mehman')sheet='in';f.classList.toggle('mehman',sheet==='mehman');
 f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');f.setAttribute('aria-label',sheet==='in'?'Login करो':sheet==='mehman'?'बिना खाते के देखो':'नया खाता');
 if(!f.querySelector('.sy-bd')){const b=document.createElement('button');b.type='button';b.className='sy-bd';b.setAttribute('aria-label','बंद करो');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';b.onclick=()=>{band();L.querySelector('[data-sy=new]').focus({preventScroll:true})};f.prepend(b)}
-if(sheet==='mehman'){f.querySelector('h1').insertAdjacentHTML('afterend','<p class="sy-mh">बस अपना नाम बताओ और अंदर आ जाओ। खाता बाद में भी बन जाएगा।</p>');f.querySelector('[data-a=guest]').className='go w sy-gw';f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();act.guest()}})}};
+if(sheet==='mehman'){f.querySelector('h1').insertAdjacentHTML('afterend','<p class="sy-mh">बस अपना नाम लिखो, फ़ोटो लगाओ और अंदर आ जाओ। खाता बाद में भी बन जाएगा।</p>');f.querySelector('[data-a=guest]').className='go w sy-gw';f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();act.guest()}})}};
 // ---------- scroll के साथ सब कुछ ----------
 const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 const jagah=(s,l)=>{const t=cl(l/s.l)*s.k,i=Math.min(s.k-1,t|0),f=t-i,a=s.q[i],b=s.q[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f+s.y]};

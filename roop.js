@@ -20,13 +20,13 @@ const naamBolo=()=>sfx('v-naam',.55);
 const udao=(txt,se)=>{const f=$('#fx'),t=$('#game').hidden?$('#yank'):$('#gp');if(calm()||!t)return toast(txt);const r=t.getBoundingClientRect();if(!r.width)return toast(txt);const e=document.createElement('b');e.className='ud';e.textContent=txt.replace(/ राम नाम$/,'');f.append(e);if(se){const o=se.getBoundingClientRect();e.style.cssText=`inset:${o.top+o.height/2-24}px auto auto ${o.left+o.width/2}px`}const q=e.getBoundingClientRect(),dx=r.left+r.width/2-q.left-q.width/2,dy=r.top+r.height/2-q.top-q.height/2;
 e.animate([{transform:'scale(.5)',opacity:0},{transform:'scale(1)',opacity:1,offset:.25},{transform:'scale(1)',opacity:1,offset:.4},{transform:`translate(${dx*.25+(dx<0?40:-40)}px,${dy*.6}px) scale(.8)`,opacity:1,offset:.75},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:.5}],{duration:600,easing:'cubic-bezier(.4,0,.5,1)'}).onfinish=()=>{e.remove();t.animate([{transform:'scale(1.22)'},{transform:'none'}],{duration:180})}};
 // ---------- द्वार और दर्शन: एक ही screen, अलग परतों में ----------
-// रोज़ पहली बार पूरा (800ms), उसी दिन दोबारा छोटा (300ms)।
+// पल्ले हर बार धीरे और पूरे खुलते हैं (करीब 2 सेकंड)।
 const DWAR=(()=>{const s=$('#splash'),naya=document.documentElement.classList.contains('naya');let ho=0,band=[],rukna=false,t0=0;const khatm=()=>{if(!s.isConnected)return;s.remove();document.body.classList.remove('darshan');band.forEach(f=>f());band=[];naapo()};
 const aaj=()=>{const D=window.darshanAaj?.(),e=$('#splash .dwd');if(!e||!rukna)return;e.innerHTML=D?`<button data-a="darshan"><img src="${D.u}" alt="">रामलला के आज के दर्शन</button>`:'<p>श्री राम के पावन पथ पर चलें</p>'};
 const band2=()=>{if(calm())return khatm();if(naya)return s.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=khatm;s.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.12)'}],{duration:350,easing:'ease-in',fill:'forwards'}).onfinish=khatm};
-const kholo=()=>{if(ho)return;ho=1;const d=dk(),chhota=PASAND('dwar')===d;pasandRakho('dwar',d);if(chhota)s.classList.add('chhota');
+const kholo=()=>{if(ho)return;ho=1;pasandRakho('dwar',dk());
 if(ijazat('ghanti')&&S.snd){let b=0;const g=()=>{if(b)return;b=1;removeEventListener('pointerup',g,true);sfx('a-ghanta',.35,()=>SND.bell(0,.06))};getB('a-ghanta')?.then?.(()=>{if(ac?.state==='running')g()});addEventListener('pointerup',g,true)}
-s.classList.add('khul');setTimeout(()=>{s.classList.add('khula');if(!rukna)setTimeout(band2,calm()?0:250)},calm()?50:chhota?300:800)};
+s.classList.add('khul');setTimeout(()=>{s.classList.add('khula');if(!rukna)setTimeout(band2,calm()?0:250)},calm()?50:1750)};
 return{shuru(r){rukna=r;if(r){document.body.classList.add('darshan');$('#splash .dwn').innerHTML=`${CTA('आज की यात्रा शुरू करो','data-a="yatra"')}<div class="dwd"></div>`;aaj()}else s.onclick=()=>{kholo()};
 t0=Date.now();const im=[...s.querySelectorAll('img')],bas=()=>setTimeout(kholo,Math.max(0,(PASAND('dwar')===dk()?120:450)-(Date.now()-t0)));Promise.race([Promise.all(im.map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]).then(bas)},andar(){band2();if(tab!=='home')act.tab({t:'home'});else yatraJao()},aaj,baad(f){s.isConnected?band.push(f):f()}}})();
 // ---------- सेटिंग का डिब्बा ----------
