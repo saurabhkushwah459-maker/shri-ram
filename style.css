@@ -272,3 +272,4 @@ html:has(#login.sf:not([hidden])),body:has(#login.sf:not([hidden])){background:v
 .tot>p:first-child{margin-bottom:6px}.home .inst{margin:0 0 16px}
 @media(max-width:480px){.jap b{font-size:25px}.jap svg{width:84px}.jap{gap:6px}}
 @media(min-width:1000px){.top .hero{height:540px}.top .hero img,.top .hero video{object-position:50% 27%}.char{grid-template-columns:1fr 1fr}.char .sc{aspect-ratio:16/7}.aur{bottom:56px}.home .tot .n{font-size:60px}}
+.stb>*{position:relative}
