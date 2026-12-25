@@ -10,7 +10,8 @@ const kya=()=>{const s=decodeURIComponent(location.pathname.slice(BASE.length)).
 const H=(f,s,k)=>{try{history[f+'State'](s,'',pata(k))}catch{}naam(k)};
 let chup=false;
 // tab बदलना
-const ot=act.tab;act.tab=d=>{const b=tab;ot(d);if(d.t!==b)H('push',{t:d.t},d.t)};
+// game खुला हो तो पहले उसका पता history से हटे, तब नए tab का पता जुड़े। दोनों साथ करने पर browser पीछे चला जाता था।
+const ot=act.tab;act.tab=d=>{const b=tab,aage=()=>{if(d.t!==b)H('push',{t:d.t},d.t);else naam(d.t)};if(!$('#game').hidden&&history.state?.g&&!chup){const n=history.state.d?-2:-1;chup=true;ot(d);addEventListener('popstate',()=>setTimeout(aage,0),{once:true});history.go(n)}else{ot(d);aage()}};
 // game खोलना और बंद करना। बड़े games (iframe वाले) अपना history खुद रखते हैं, उन्हें बस पता दे दो।
 const op=play;play=function(id){const b=$('#game').hidden;op(id);if($('#game').hidden)return;const k=id.split(':')[0];if(window.kathaOn)H('replace',{katha:1},k);else if(b)H('push',{g:id},k);else if(history.state?.g){const a=history.state,L=x=>/^lekhan:/.test(x);/* लेखन के अंदर का पन्ना एक कदम आगे गिना जाता है */if(L(id)&&!a.d)H('push',{g:id,d:1},k);else if(L(id)||!a.d)H('replace',{g:id,...(a.d?{d:1}:{})},k);else{chup=true;addEventListener('popstate',()=>{H('replace',{g:id},k)},{once:true});history.back()}}};
 const oq=act.quit;act.quit=d=>{const b=!$('#game').hidden;oq(d);if(b&&history.state?.g&&!chup)history.go(history.state.d?-2:-1);else if(b)naam(tab)};

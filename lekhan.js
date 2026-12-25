@@ -9,19 +9,19 @@ const PATTI=k=>`<div class="lks" role="group" aria-label="माला जाप
 const LKH=(a,r)=>`<header class="yh"><button class="bk gol" data-a="${a}" aria-label="वापस"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><div></div>${r}</header>`;
 const lkAnk=()=>`<button class="yk" data-a="pkya" aria-label="आज के अंक ${N(S.day.p)}, जानकारी देखो"><img src="roop/diya.webp" alt=""><span><small>आज के अंक</small><b>${N(S.day.p)}</b></span></button>`;
 const LKN=`<p class="lkn">अपने भाव से लिखो, हर नाम एक जप</p>`;
-GAMES.lekhan=x=>{if(x==='likho')return lkLikho();if(x==='poora'&&lkAaj()>=LK)return lkPoora();if(x==='yatra')return lkYatra();
+GAMES.lekhan=x=>{if(x==='likho')return S.seen['kp'+kpHal().c]?lkLikho():kpJild();if(x==='copy')return kpSuchi();{const m=/^(copy|puri)-(\d+)$/.exec(x||'');if(m){const c=+m[2],h=kpHal().c;if(m[1]==='puri'&&c<h)return kpPoori(c);return c<=h?kpDekho(c):kpSuchi()}}if(x==='poora'&&lkAaj()>=LK)return lkPoora();if(x==='yatra')return lkYatra();
 const n=lkAaj(),r=rangAbhi()==='raat';$('#game').innerHTML=`<div class="lk ml lkm"><div class="lkt">${LKH('quit',lkAnk())}${SHIR(r?'रात्रि लेखन':'राम नाम लेखन',r?'शांत मन, राम नाम':'उंगली से लिखो, मन से जपो')}${PATTI('lekhan')}
-<div class="lkg"><button data-a="play" data-g="lekhan:yatra" aria-label="आज ${N(n)} नाम, लेखन यात्रा देखो"><small>आज के नाम</small><b>${N(n)}</b></button><button data-a="play" data-g="lekhan:yatra" aria-label="कुल ${N(S.w)} नाम, लेखन यात्रा देखो"><small>कुल नाम</small><b>${bade(S.w)}</b></button><div class="gola" role="img" aria-label="आज का लक्ष्य ${LK} में से ${Math.min(LK,n)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="a" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${Math.min(100,n/LK*100)} 200" ${n?'':'opacity="0"'}/></svg><b>${N(Math.min(LK,n))}<i> / ${LK}</i></b><small>आज का लक्ष्य</small></div></div></div>
+<div class="lkg"><button data-a="play" data-g="lekhan:yatra" aria-label="आज ${N(n)} नाम, लेखन यात्रा देखो"><small>आज के नाम</small><b>${N(n)}</b></button><button data-a="play" data-g="lekhan:yatra" aria-label="कुल ${N(S.w)} नाम, लेखन यात्रा देखो"><small>कुल नाम</small><b>${bade(S.w)}</b></button><div class="gola" role="img" aria-label="आज का लक्ष्य ${LK} में से ${Math.min(LK,n)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="a" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${Math.min(100,n/LK*100)} 200" ${n?'':'opacity="0"'}/></svg><b>${N(Math.min(LK,n))}<i> / ${LK}</i></b><small>आज का लक्ष्य</small></div></div>${kpCard()}</div>
 <div class="lka" role="img" aria-label="खुली कॉपी, जिसमें राम नाम लिखा है"></div>
-<div class="lkb">${CTA(n?(n>=LK?'और नाम लिखो':'आगे लिखो'):'लिखना शुरू करो','data-a="play" data-g="lekhan:likho"')}<button class="lky" data-a="play" data-g="lekhan:yatra">मेरी लेखन यात्रा<span aria-hidden="true"> ›</span></button></div></div>`};
+<div class="lkb">${CTA(n?(n>=LK?'और नाम लिखो':'आगे लिखो'):'लिखना शुरू करो','data-a="play" data-g="lekhan:likho"')}<div class="lk2"><button class="lky" data-a="play" data-g="lekhan:copy">मेरी कॉपियाँ<span aria-hidden="true"> ›</span></button><button class="lky" data-a="play" data-g="lekhan:yatra">मेरी लेखन यात्रा<span aria-hidden="true"> ›</span></button></div></div></div>`};
 // अंदर के पन्ने से एक कदम पीछे
 act.lkp=()=>{if(history.state?.d)history.back();else play('lekhan')};
 // ---------- लिखने का पन्ना ----------
 // हर नाम 360 x 250 की जगह में नापा जाता है (पुराने पन्ने भी इसी नाप में हैं), इसलिए हर screen पर एक जैसा चलता है।
 // ऊपर अपने हाथ से लिखो, नीचे उसी पन्ने पर 11 नाम वैसे ही दिखते हैं जैसे लिखे गए।
 const PANNA=11,LKHINT='हल्के अक्षरों के ऊपर उंगली चलाकर राम लिखो।',lkRekha=n=>String(n).split('|').map(s=>/^[\d., -]+$/.test(s)?`<polyline points="${s}" fill="none" stroke="#b23a08" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`:'').join('');
-const lkLikho=()=>{const n0=lkAaj();$('#game').innerHTML=`<div class="lk ml lkw"><div class="lkt">${LKH('lkp',`<span class="yk"><img src="roop/diya.webp" alt=""><span><small>आज के नाम</small><b id="gp">${N(n0)}</b></span></span>`)}<h1 class="likh">${rangAbhi()==='raat'?'रात्रि लेखन':'राम नाम लेखन'}</h1>
-<div class="lkr"><div class="lkl"><i style="width:${Math.min(100,n0/LK*100)}%"></i></div><p><span>आज का लक्ष्य</span><b id="lkc">${N(n0)} / ${LK}</b></p></div></div>
+const lkLikho=()=>{const n0=lkAaj();$('#game').innerHTML=`<div class="lk ml lkw">${RMP}<div class="lkt"><header class="yh"><button class="bk gol" data-a="lkp" aria-label="वापस"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h1 class="kpt" id="kpt"></h1><span class="yk"><img src="roop/diya.webp" alt=""><span><small>आज के नाम</small><b id="gp">${N(n0)}</b></span></span></header>
+<div class="kph"><p><span id="kpi"></span><span id="kpu"></span></p><div class="kpl"><i id="kpw"></i></div></div></div>
 <div class="lkp"><div class="kgz" id="kgz"><div class="lkc" id="lkz"><canvas id="lk0" aria-hidden="true"></canvas><canvas id="lk1" aria-label="यहाँ उंगली से राम लिखो"></canvas></div><p id="lkh">${LKHINT}</p><section class="lkx"><header><span>इस पन्ने पर</span><b id="lkpn"></b></header><ol id="lkol"></ol></section></div><img class="qlm" id="qlm" src="roop/kalam.webp" alt=""></div>
 <div class="lkb do"><button class="alt" data-a="lkx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20h11M14.500 5.500l5 5-8.500 8.500H7l-3.500-3.500Z M9.500 10.500l5 5"/></svg>मिटाओ</button><button class="cta" data-a="lkn"><span>लिख लिया</span>${TIR}</button></div></div>`;
 const K=$('#kgz'),Z=$('#lkz'),c0=$('#lk0'),c1=$('#lk1'),q=$('#qlm'),h=$('#lkh'),P=new Path2D(RAMP),D=Math.min(halka()?1.5:2.5,devicePixelRatio||1);
@@ -31,13 +31,16 @@ const w2=180,h2=125,nk=lw=>{const c=document.createElement('canvas');c.width=w2;
 const jaanch=()=>{const ch=new Uint8Array(w2*h2),r=8.5;let hua=0,u=0,and=0;const bindu=(X,Y)=>{const a=X/2,b=Y/2;u++;if(chhoot[(b|0)*w2+(a|0)]&&a>=0&&a<w2&&b>=0&&b<h2)and++;for(let y=Math.max(0,b-r|0);y<=Math.min(h2-1,b+r);y++)for(let x=Math.max(0,a-r|0);x<=Math.min(w2-1,a+r);x++){const i=y*w2+x;if(akshar[i]&&!ch[i]&&(x-a)**2+(y-b)**2<=r*r){ch[i]=1;hua++}}};
 for(const l of st){bindu(...l[0]);for(let j=1;j<l.length;j++){const a=l[j-1],b=l[j],k=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let i=1;i<=k;i++)bindu(a[0]+(b[0]-a[0])*i/k,a[1]+(b[1]-a[1])*i/k)}}return{pura:hua/kul,sahi:u?and/u:0}};
 const naap=()=>{const w=Z.clientWidth,hh=Z.clientHeight;if(!w||!hh||w===W&&hh===H)return;W=w;H=hh;s=Math.min(W/300,H/170);ox=(W-360*s)/2;oy=(H-250*s)/2;for(const c of[c0,c1]){c.width=W*D;c.height=H*D}
-const x=c0.getContext('2d');x.setTransform(D*s,0,0,D*s,D*ox,D*oy);x.fillStyle='#eec48a';x.globalAlpha=.62;x.fill(P);rakhoQ(276,214);rang()};
+const x=c0.getContext('2d');x.setTransform(D*s,0,0,D*s,D*ox,D*oy);x.fillStyle='#eec48a';x.globalAlpha=.5;x.fill(P);x.globalAlpha=.75;x.strokeStyle='#b8733a';x.lineWidth=1.5;x.lineCap='round';x.setLineDash([.1,4.6]);x.stroke(P);rakhoQ(276,214);rang()};
 // अपनी लिखावट: उंगली जहाँ गई, स्याही वहीं
 const rang=()=>{af=0;const x=c1.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c1.width,c1.height);x.setTransform(D*s,0,0,D*s,D*ox,D*oy);x.strokeStyle='#b23a08';x.lineWidth=13;x.lineCap=x.lineJoin='round';for(const l of st){const z=l.at(-1);x.beginPath();x.moveTo(...l[0]);for(let i=1;i<l.length-1;i++)x.quadraticCurveTo(l[i][0],l[i][1],(l[i][0]+l[i+1][0])/2,(l[i][1]+l[i+1][1])/2);x.lineTo(z[0]+.1,z[1]);x.stroke()}},mango=()=>{af=af||requestAnimationFrame(rang)};
 const rakhoQ=(X,Y)=>{q.style.transform=`translate(${ox+X*s}px,${oy+Y*s}px)`};
 const jagah=e=>{const r=LF(e,c1);return[Math.round((r.u*W-ox)/s),Math.round((r.v*H-oy)/s)]};
 // पन्ने के 11 खाने
-const khane=n=>{$('#lkol').innerHTML=[...Array(PANNA)].map((_,i)=>`<li><i>${i+1}</i>${n[i]?`<svg viewBox="30 40 300 170" role="img" aria-label="राम">${lkRekha(n[i])}</svg>`:''}</li>`).join('')+'<li aria-hidden="true"><img src="roop/phool.webp" alt=""></li>';$('#lkpn').textContent=n.length+' / '+PANNA};
+const khane=n=>{$('#lkol').innerHTML=khaneHTML(n)+'<li class="phl2" aria-hidden="true"><img src="roop/phool.webp" alt=""></li>';$('#lkpn').textContent=n.length+' / '+PANNA};
+// हमेशा दिखने वाला हिसाब: पन्ना, इस कॉपी के नाम, पूरी कॉपियाँ
+const hisab=(w=S.w)=>{const z=kpHal(w);$('#kpt').innerHTML=`<span>पन्ना ${z.patta} / ${PATTE}</span><small>${z.k%2?'पीछे':'आगे'}</small>`;$('#kpi').textContent=`कॉपी में ${N(z.i)} / ${N(KP)}`;$('#kpu').textContent=`पूरी कॉपियाँ ${N(z.c)}`;$('#kpw').style.width=Math.max(3,z.i/KP*100)+'%'};
+let lt=Date.now();
 const likhna=t=>{h.textContent=t};
 const naya=()=>{st=[];cur=null;clearTimeout(T);rakhoQ(276,214);rang()};
 c1.onpointerdown=e=>{e.preventDefault();if(done||cur)return;clearTimeout(T);try{c1.setPointerCapture(e.pointerId)}catch{}cur=[jagah(e)];cur.id=e.pointerId;st.push(cur);rakhoQ(...cur[0]);q.classList.add('ch');likhna(LKHINT);mango()};
@@ -45,21 +48,25 @@ c1.onpointermove=e=>{if(!cur||e.pointerId!==cur.id)return;const z=e.getCoalesced
 // पूरा नाम लिखकर उंगली हटाई और एक सेकंड रुके, तो नाम अपने आप पन्ने पर। बीच में फिर लिखने लगे तो रुक जाता है।
 c1.onpointerup=c1.onpointercancel=e=>{if(!cur||e.pointerId!==cur.id)return;cur=null;q.classList.remove('ch');const j=jaanch();if(j.pura>.93&&j.sahi>.75)T=later(1000,poora)};
 const poora=()=>{if(done||!st.length)return;done=true;cur=null;clearTimeout(T);q.classList.remove('ch');
-S.pg.push(st.map(a=>a.map(p=>p.join(',')).join(' ')).join('|'));jap(1,'w');S.ld=S.ld||{};S.ld[dk()]=(S.day.c.lekhan||0)+1;{const k=Object.keys(S.ld);if(k.length>400)k.sort().slice(0,k.length-400).forEach(d=>delete S.ld[d])}
-const p=did('lekhan'),n=lkAaj(),dikh=[...S.pg],i=dikh.length-1,bhara=dikh.length>=PANNA;if(bhara){addPage({id:'page-'+Date.now(),t:Date.now(),n:S.pg});S.pg=[];save()}
+const z=kpHal(),kc=(S.kc??={})[z.c]??={s:0,t0:Date.now(),a:z.i};if(z.i&&kc.a===z.i&&!kc.s){const d=Object.keys(lkDin()).sort()[0];if(d)kc.t0=+new Date(d+'T00:00')}
+const T1=Date.now();kc.s+=Math.min(60,Math.round((T1-lt)/1000));lt=T1;kpPanna();
+S.pg.push(kpHalka(st.map(a=>a.map(p=>p.join(',')).join(' ')).join('|')));jap(1,'w');S.ld=S.ld||{};S.ld[dk()]=(S.day.c.lekhan||0)+1;{const k=Object.keys(S.ld);if(k.length>400)k.sort().slice(0,k.length-400).forEach(d=>delete S.ld[d])}
+const dikh=[...S.pg],i=dikh.length-1,bhara=dikh.length>=PANNA,copyPuri=S.w%KP===0;if(copyPuri){kc.t1=T1;kc.d=kpDin(z.c)}
+if(bhara){KPB.likho(z.c,z.k,S.pg);S.pg=[]}const p=did('lekhan'),n=lkAaj();save();
 if(ijazat('kampan'))navigator.vibrate?.(18);if(ijazat('dhwani'))naamBolo();
-khane(dikh);naya();
+khane(dikh);naya();hisab(bhara?S.w-1:S.w);if(bhara)$('#kpi').textContent=`कॉपी में ${N(copyPuri?KP:S.w%KP)} / ${N(KP)}`;
 // लिखा हुआ नाम ऊपर से उतरकर अपने खाने में बैठता है
 const li=$('#lkol').children[i],v=li?.querySelector('svg');if(v&&!calm()){let x=0,y=0;for(let o=li;o&&o!==K;o=o.offsetParent){x+=o.offsetLeft;y+=o.offsetTop}const w=li.offsetWidth,hh=li.offsetHeight,k=300*s/Math.min(w,hh*300/170);$('.lkx').style.overflow='visible';v.style.zIndex=5;v.animate([{transform:`translate(${W/2-x-w/2}px,${H/2-y-hh/2}px) scale(${k})`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>{v.style.zIndex='';const l=$('.lkx');if(l)l.style.overflow=''}}
-if(p)udao('+'+N(p),c1);$('#gp').textContent=N(n);$('#lkc').textContent=N(n)+' / '+LK;$('.lkl i').style.width=Math.min(100,n/LK*100)+'%';likhna(bhara?'एक पन्ना पूरा हुआ और save हो गया।':'बहुत सुंदर! अगला राम लिखो।');
+if(p)udao('+'+N(p),c1);$('#gp').textContent=N(n);likhna(bhara?'एक पन्ना पूरा हुआ और save हो गया।':'बहुत सुंदर! अगला राम लिखो।');
+if(copyPuri)return later(1500,()=>play('lekhan:puri-'+z.c));
 if(n===LK)return later(1300,()=>play('lekhan:poora'));
-// 11 नाम पूरे: भरा पन्ना थोड़ी देर दिखे, फिर नया पन्ना
-if(bhara)return later(2000,()=>{khane([]);done=false;likhna(LKHINT);if(!calm())K.animate([{transform:'perspective(900px) rotateY(-38deg)',opacity:.2},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)'})});
+// 11 नाम पूरे: भरा पन्ना थोड़ी देर दिखे, फिर पलटे
+if(bhara)return later(1100,()=>palto(K,()=>{khane([]);hisab();likhna(LKHINT)}).then(()=>{done=false;lt=Date.now()}));
 later(calm()?0:300,()=>{done=false})};
 act.lkx=()=>{if(!done){naya();likhna(LKHINT)}};
 const tok=t=>{likhna(t);if(!calm())h.animate([{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300})};
-act.lkn=()=>{if(done)return;clearTimeout(T);if(!st.length)return tok('पहले राम लिखो।');const j=jaanch();if(j.sahi<.6)return tok('लिखावट अक्षरों से बाहर जा रही है। मिटाकर ध्यान से लिखो।');if(j.pura<.7)return tok('कुछ हिस्सा छूट गया है। पूरा राम लिखो, ऊपर की रेखा भी।');poora()};
-khane(S.pg);naap();const ro=new ResizeObserver(naap);ro.observe(Z);onStop(()=>{ro.disconnect();cancelAnimationFrame(af);clearTimeout(T)})};
+act.lkn=()=>{if(done)return;clearTimeout(T);if(!st.length)return tok('पहले राम लिखो।');const j=jaanch();if(j.sahi<.5)return tok('लिखावट अक्षरों से बाहर जा रही है। मिटाकर ध्यान से लिखो।');if(j.pura<.6)return tok('कुछ हिस्सा छूट गया है। पूरा राम लिखो, ऊपर की रेखा भी।');poora()};
+khane(kpPanna());hisab();naap();const ro=new ResizeObserver(naap);ro.observe(Z);onStop(()=>{ro.disconnect();cancelAnimationFrame(af);clearTimeout(T)})};
 // ---------- लक्ष्य पूरा ----------
 const lkPoora=()=>{const n=lkAaj();$('#game').innerHTML=`<div class="lk ml lkq">${LKH('lkp',lkAnk())}${SHIR('आज का लक्ष्य पूरा','वाह! आपका भाव, राम नाम में')}<div class="lka" role="img" aria-label="${LK} राम नाम लिखे"></div>${n>LK?`<p class="lkn">आज कुल ${N(n)} नाम लिखे</p>`:''}<div class="lkb"><button class="cta wp" data-a="lks">${WAP}<span>WhatsApp पर भेजो</span></button>${CTA('कल फिर लिखेंगे','data-a="quit"')}<button class="lky" data-a="play" data-g="lekhan:likho">अभी और लिखो<span aria-hidden="true"> ›</span></button></div></div>`;pushp();if(ijazat('dhwani'))SND.bell(0,.08);lkTasveer().catch(()=>{})};
 // भेजने वाली तस्वीर: नाम, तारीख़ और shreeramapp.com के साथ
@@ -77,6 +84,6 @@ const lkYatra=ruk=>{if(!ruk)lkM=0;const o=lkDin(),a=new Date;a.setDate(1);a.setM
 $('#game').innerHTML=`<div class="lk ml lkY">${LKH('lkp',lkAnk())}${SHIR('मेरी लेखन यात्रा','हर नाम, आपकी भक्ति की कहानी')}
 <div class="lkg tn"><div>${DIYA}<b>${N(L)} दिन</b><small>लगातार लेखन</small></div><div>${ART.sym('kalash')}<b>${bade(S.w)}</b><small>कुल नाम</small></div><div>${ART.sym('kamal')}<b>${N(n)}</b><small>आज के नाम</small></div></div>
 <section class="cal"><header><h2>${a.toLocaleDateString('hi-IN',{month:'long',year:'numeric'})}</h2><button class="bk gol" data-a="lkmah" data-n="-1" aria-label="पिछला महीना"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><button class="bk gol" data-a="lkmah" data-n="1" aria-label="अगला महीना" ${lkM?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg></button></header><div class="cg">${['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'].map(x=>`<b>${x}</b>`).join('')}${'<i></i>'.repeat(new Date(y,m,1).getDay())}${[...Array(din)].map((_,i)=>{const d=`${y}-${pad(m+1)}-${pad(i+1)}`,k=o[d]||0;return`<span class="${k>=LK?'pu':''} ${d===aaj?'aa':d>aaj?'ag':''}" ${k?`role="img" aria-label="${i+1}, ${N(k)} नाम"`:''}>${i+1}${k?'<img src="roop/diya.webp" alt="">':''}</span>`}).join('')}</div><p><span><img src="roop/diya.webp" alt="">नाम लिखे</span><span><u class="pu"></u>${LK} पूरे</span><span><u class="aa"></u>आज</span></p></section>
-<div class="lkk"><img src="roop/lekhan-kitab.webp" alt="" width="450" height="268"><p><b>आपकी नोटबुक</b>हर पन्ना, श्री राम के नाम की एक नई शुरुआत।</p></div>
+${kpCard()}
 <div class="lkb">${CTA(n?'आज आगे लिखो':'आज लिखना शुरू करो','data-a="play" data-g="lekhan:likho"')}</div>
-<details class="dt2"><summary>मेरे पन्ने (${N(pages.length)})</summary><div class="pick">${(S.pg.length?`<div class="pg">${pgSVG(S.pg)}<p class="dim beech">चालू पन्ना</p></div>`:'')+pages.map(p=>`<div class="pg">${pgSVG(Array.isArray(p.n)?p.n:[],p.t)}</div>`).join('')||'<p class="dim">11 नाम लिखते ही पहला पन्ना यहाँ आएगा।</p>'}</div></details></div>`;if(ruk)$('.lkY').scrollTop=sc};
+</div>`;if(ruk)$('.lkY').scrollTop=sc};
