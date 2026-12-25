@@ -7,14 +7,18 @@ try{if(/\.io$/.test(location.hostname)){if(navigator.standalone===true||matchMed
 const o={};for(const k of K){const v=L.getItem(k);if(v&&encodeURIComponent(JSON.stringify(o)+v).length<1e6)o[k]=v}window.__ja=1;let n='';try{n=JSON.parse(o.shriram1||'{}').name}catch{}location.replace(G+location.search+(n?'#hisab='+encodeURIComponent(JSON.stringify(o)):''));return}
 if(location.hash.startsWith('#hisab=')){const d=location.hash.slice(7);history.replaceState(null,'',location.pathname+location.search);let r='';try{r=new URL(document.referrer).hostname}catch{}let n='';try{n=JSON.parse(L.getItem('shriram1')||'{}').name}catch{}if(h(r)!==2980986518||n||L.getItem('shriram-auth'))return;const o=JSON.parse(decodeURIComponent(d));for(const k of K)if(typeof o[k]==='string')L.setItem(k,o[k]);L.removeItem('shriram-out')}}catch{}})()
 </script>
+<script>
+// पहली झलक से ही सही रंग: भारत के समय से
+(()=>{let m='samay',c=0;try{m=localStorage.getItem('shriram-rang')||m;c=localStorage.getItem('shriram-dheere')==='1'}catch{}const h=new Date(Date.now()+198e5).getUTCHours(),i=h>=20||h<1?3:h>=13?2:h>=8?1:0,R=document.documentElement;R.dataset.rang=m==='halka'?(i===2?'din':'subah'):m==='gehra'?(i>1?'sandhya':'raat'):['raat','subah','din','sandhya'][i];if(c)R.classList.add('calm')})()
+</script>
 <title>श्री राम: राम नाम जाप और रामायण के games</title>
 <meta name="description" content="राम नाम जाप, अयोध्या से रोज़ के दर्शन, राम स्तुति, रामायण Quiz और 3D राम कथा। मुफ़्त हिंदी भक्ति app।">
 <link rel="canonical" href="https://shreeramapp.com/"><meta property="og:url" content="https://shreeramapp.com/"><meta property="og:type" content="website">
 <meta name="theme-color" content="#ffc24a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="श्री राम">
 <meta property="og:title" content="श्री राम"><meta property="og:description" content="राम नाम जाप, रोज़ के दर्शन और रामायण के games"><meta property="og:image" content="https://shreeramapp.com/share.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Yatra+One&family=Mukta:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Yatra+One&family=Mukta:wght@400;500;700&family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="roop.css"><link rel="preload" as="image" href="naksha/dwar.webp">
 </head><body>
 <main id="v"></main>
 <nav id="nav" aria-label="मुख्य menu"></nav>
@@ -25,6 +29,7 @@ if(location.hash.startsWith('#hisab=')){const d=location.hash.slice(7);history.r
 <div id="toast" role="status"></div>
 <div id="fx" aria-hidden="true"></div>
 <section id="login" class="cover" hidden></section>
-<section id="splash" class="cover"><div id="sp"></div><h1>श्री राम</h1><p>हर दिन एक नई गतिविधि, हर गतिविधि में श्रीराम।</p></section>
-<script src="jagao.js"></script><script src="media.js"></script><script src="art.js"></script><script src="data.js"></script><script src="app.js"></script><script src="games.js"></script><script src="ghumao.js"></script><script src="engine.js"></script><script src="sound.js"></script><script src="games2.js"></script><script src="install.js"></script><script src="refer.js"></script><script src="sangeet.js"></script><script src="katha.js"></script><script src="khoj.js"></script><script src="vanvas.js"></script><script src="bolna.js"></script><script src="quiz-sawal.js"></script><script src="quiz400.js"></script><script src="samay.js"></script><script src="darshan.js"></script><script src="cloud.js"></script><script src="safar.js"></script><script src="angrezi.js"></script><script src="bhasha.js"></script><script src="setting.js"></script><script src="rasta.js"></script><script src="start.js"></script>
+<section id="drsn" hidden></section>
+<section id="splash" class="cover" aria-label="श्री राम"><div class="dw l"></div><div class="dw r"></div><i class="ujala"></i></section>
+<script src="jagao.js"></script><script src="media.js"></script><script src="art.js"></script><script src="data.js"></script><script src="app.js"></script><script src="games.js"></script><script src="ghumao.js"></script><script src="engine.js"></script><script src="sound.js"></script><script src="games2.js"></script><script src="install.js"></script><script src="refer.js"></script><script src="sangeet.js"></script><script src="katha.js"></script><script src="khoj.js"></script><script src="vanvas.js"></script><script src="bolna.js"></script><script src="quiz-sawal.js"></script><script src="quiz400.js"></script><script src="samay.js"></script><script src="darshan.js"></script><script src="cloud.js"></script><script src="safar.js"></script><script src="angrezi.js"></script><script src="bhasha.js"></script><script src="setting.js"></script><script src="roop.js"></script><script src="yatra.js"></script><script src="maala.js"></script><script src="pothi.js"></script><script src="patra.js"></script><script src="rasta.js"></script><script src="start.js"></script>
 </body></html>

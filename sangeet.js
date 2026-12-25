@@ -1,5 +1,6 @@
 // BGM (तानपुरा और बाँसुरी), राम स्तुति और छूने की आवाज़
-let bgmOn=true,bgmN=null,stu=null;try{bgmOn=localStorage.getItem('shriram-bgm')!=='0'}catch{}
+// आवाज़ अपने आप नहीं बजती: संगीत तभी, जब भक्त सेटिंग में चालू करे
+let bgmOn=false,bgmN=null,stu=null;try{bgmOn=localStorage.getItem('shriram-bgm')==='1'}catch{}
 const bgmLv=()=>{const g=!$('#game').hidden;return stu?.play?0.34:(g?(amb?0.07:0.13):0.24)*(vo?0.45:1)},bgmV=()=>{if(bgmN?.g&&ac)bgmN.g.gain.setTargetAtTime(bgmLv(),ac.currentTime,.5)};
 const bgmStop=()=>{if(bgmN){const o=bgmN;bgmN=null;if(o.e)return o.e.stop();try{o.g.gain.setTargetAtTime(0,ac.currentTime,.15);o.s.stop(ac.currentTime+.8)}catch{}}};
 const bgmGo=async()=>{if(window.kathaOn||!S.snd||!(bgmOn||stu?.play)||document.hidden||bgmN||bgmGo.w)return;AC();bgmGo.w=true;const thik=()=>!window.kathaOn&&!bgmN&&S.snd&&(bgmOn||stu?.play)&&!document.hidden;let b,ch,e;try{b=await getB('bgm');ch=isB(b)&&await JAG.chalu(()=>ac,1200);if(!ch&&thik())e=await JAG.baja('sur','bgm-dheere.mp3',{loop:true,abhi:thik})}finally{bgmGo.w=false}if(!ch){if(e){if(thik())bgmN={e};else e.stop()}return}if(!thik())return;const a=ac,s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=true;s.loopStart=.1;s.loopEnd=Math.min(64.1,b.duration-.02);g.gain.value=0;s.connect(g).connect(a.destination);s.start(0,.1);bgmN={s,g};g.gain.setTargetAtTime(bgmLv(),a.currentTime,1.2)};
