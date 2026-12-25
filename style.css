@@ -273,3 +273,4 @@ html:has(#login.sf:not([hidden])),body:has(#login.sf:not([hidden])){background:v
 @media(max-width:480px){.jap b{font-size:25px}.jap svg{width:84px}.jap{gap:6px}}
 @media(min-width:1000px){.top .hero{height:540px}.top .hero img,.top .hero video{object-position:50% 27%}.char{grid-template-columns:1fr 1fr}.char .sc{aspect-ratio:16/7}.aur{bottom:56px}.home .tot .n{font-size:60px}}
 .stb>*{position:relative}
+.stb{grid-template-rows:auto minmax(0,1fr) auto}.stl{margin:0 auto;height:100%;padding-bottom:calc(12*var(--vh))}.stb footer{border-top:1px solid #ffc24a33;max-width:none}.stb footer .go{max-width:520px;margin:auto;display:flex}
